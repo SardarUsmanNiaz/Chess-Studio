@@ -1,0 +1,126 @@
+import { expect, test } from '@playwright/test'
+
+function seconds(text: string) {
+  const [minutes, rest] = text.split(':').map(Number)
+  return minutes * 60 + rest
+}
+
+test('continues the same timed Chess960 game from Home after a reload', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/#play')
+  await page.getByRole('radio', { name: 'Pip 400', exact: true }).check()
+  await page.locator('.bot-options summary').click()
+  await page.getByLabel('Time control').selectOption('60+0')
+  await page.getByLabel('Variant').selectOption('chess960')
+  await page.getByLabel('Start from').selectOption('custom')
+  await page.getByLabel('Starting FEN').fill('4k3/p7/8/8/8/8/P7/5KR1 w G - 0 1')
+  await page.getByRole('button', { name: 'Start game', exact: true }).click()
+  await page.clock.fastForward(8000)
+  await page.locator('#play-square-f1').click()
+  await page.locator('#play-square-g1').click()
+  await expect(page.getByRole('status').filter({ hasText: 'Your turn' })).toBeVisible({ timeout: 20000 })
+  const notation = page.getByRole('complementary', { name: 'Game details' }).locator('.move-row .move-button')
+  await expect(notation).toHaveCount(2)
+  const moves = await notation.allTextContents()
+  const whiteClock = page.getByRole('timer', { name: 'White clock' })
+  const before = seconds(await whiteClock.innerText())
+  expect(before).toBeLessThan(60)
+
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  await page.reload()
+  const continueGame = page.getByRole('link', { name: 'Continue game', exact: true })
+  await expect(continueGame).toBeVisible()
+  await page.clock.fastForward(65000)
+  await continueGame.click()
+
+  await expect(page.getByRole('group', { name: 'Current opponent' })).toContainText('Pip')
+  await expect(page.getByText('White · Practice · Chess960')).toBeVisible()
+  await expect(page.locator('#play-square-g1 [data-piece]')).toHaveAttribute('data-piece', 'wK')
+  await expect(page.locator('#play-square-f1 [data-piece]')).toHaveAttribute('data-piece', 'wR')
+  await expect(notation).toHaveText(moves)
+  await expect(page.getByRole('status').filter({ hasText: 'Your turn' })).toBeVisible()
+  const after = seconds(await whiteClock.innerText())
+  expect(after).toBeGreaterThanOrEqual(before - 3)
+  expect(after).toBeLessThanOrEqual(before)
+  await page.getByRole('button', { name: 'Take back move' }).click()
+  await expect(page.locator('#play-square-f1 [data-piece]')).toHaveAttribute('data-piece', 'wK')
+})
+
+test('prefills the last successful setup after finishing and reopening Play', async ({ page }) => {
+  await page.goto('/#play')
+  await page.getByRole('radio', { name: 'Pip 400', exact: true }).check()
+  await page.getByRole('radio', { name: 'Challenge', exact: true }).check()
+  await page.locator('.bot-options summary').click()
+  await page.getByLabel('Your side').selectOption('random')
+  await page.getByLabel('Time control').selectOption('180+2')
+  await page.getByLabel('Variant').selectOption('chess960')
+  await page.getByRole('button', { name: 'Start game', exact: true }).click()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Resign', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Game saved.' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Set up a new game', exact: true }).click()
+  await page.getByRole('radio', { name: 'Sable 1400', exact: true }).check()
+  await page.getByLabel('Start from').selectOption('custom')
+  await page.getByLabel('Starting FEN').fill('invalid')
+  await page.getByRole('button', { name: 'Start new game', exact: true }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Continue game', exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Play a bot', exact: true }).click()
+  await expect(page.getByRole('radio', { name: 'Pip 400', exact: true })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Challenge', exact: true })).toBeChecked()
+  await page.locator('.bot-options summary').click()
+  await expect(page.getByLabel('Your side')).toHaveValue('random')
+  await expect(page.getByLabel('Time control')).toHaveValue('180+2')
+  await expect(page.getByLabel('Variant')).toHaveValue('chess960')
+  await expect(page.getByLabel('Start from')).toHaveValue('start')
+})
+
+test('recovers a finished game at startup when the Library write fails', async ({ page }) => {
+  await page.goto('/#play')
+  await page.getByRole('button', { name: 'Start game', exact: true }).click()
+  await page.locator('#play-square-e2').click()
+  await page.locator('#play-square-e4').click()
+  await expect(page.getByRole('status').filter({ hasText: 'Your turn' })).toBeVisible({ timeout: 20000 })
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'games') throw new DOMException('Test write failure', 'QuotaExceededError')
+      return put.apply(this, args)
+    }
+  })
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Resign', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Could not save the game.' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Continue game', exact: true })).toHaveCount(0)
+  const games = page.getByRole('region', { name: 'Recent games' })
+  await expect(games.getByText('1 saved game', { exact: true })).toBeVisible()
+  await expect(games.getByText('Lost', { exact: true })).toBeVisible()
+})
+
+test('can reclaim a match after another tab has opened and closed it', async ({ page, context }) => {
+  await page.goto('/#play')
+  await page.getByRole('button', { name: 'Start game', exact: true }).click()
+  await page.locator('#play-square-e2').click()
+  await page.locator('#play-square-e4').click()
+  await expect(page.getByRole('status').filter({ hasText: 'Your turn' })).toBeVisible({ timeout: 20000 })
+
+  const secondTab = await context.newPage()
+  await secondTab.goto('/#play')
+  await expect(secondTab.locator('#play-square-e4 [data-piece]')).toHaveAttribute('data-piece', 'wP')
+  await secondTab.close()
+
+  await expect(page.getByRole('status')).toHaveText('This game moved to another tab.')
+  await page.getByRole('button', { name: 'Continue here', exact: true }).click()
+  await page.locator('#play-square-g1').click()
+  await page.locator('#play-square-f3').click()
+  await expect(page.locator('#play-square-f3 [data-piece]')).toHaveAttribute('data-piece', 'wN')
+  await page.reload()
+  await expect(page.locator('#play-square-f3 [data-piece]')).toHaveAttribute('data-piece', 'wN')
+})

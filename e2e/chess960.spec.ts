@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test'
+
+test('plays Chess960 against a bot, castles king-to-rook, and reviews the saved game', async ({ page }) => {
+  await page.goto('/#play')
+  await page.getByRole('radio', { name: 'Pip 400', exact: true }).check()
+  await page.locator('.bot-options summary').click()
+  await page.getByRole('combobox', { name: 'Variant', exact: true }).selectOption('chess960')
+  await page.getByRole('combobox', { name: 'Start from', exact: true }).selectOption('custom')
+  await page.getByLabel('Starting FEN').fill('4k3/8/8/8/8/8/8/5KR1 w G - 0 1')
+  await page.getByRole('button', { name: 'Start game', exact: true }).click()
+  await expect(page.getByText('White · Practice · Chess960')).toBeVisible()
+  await page.locator('#play-square-f1').click()
+  await page.locator('#play-square-g1').click()
+  await expect(page.locator('#play-square-g1 [data-piece]')).toHaveAttribute('data-piece', 'wK')
+  await expect(page.locator('#play-square-f1 [data-piece]')).toHaveAttribute('data-piece', 'wR')
+  await expect(page.getByRole('status').filter({ hasText: 'Your turn' })).toBeVisible({ timeout: 20000 })
+
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Resign', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Game saved.' })).toBeVisible()
+  await page.getByRole('link', { name: 'Library', exact: true }).click()
+  await expect(page.getByRole('main').getByText('Chess960', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await page.getByLabel('Review depth').selectOption('12')
+  await page.getByRole('button', { name: 'Run game review' }).click()
+  await expect(page.getByRole('heading', { name: 'Accuracy' })).toBeVisible({ timeout: 30000 })
+  await page.getByRole('button', { name: 'Move by move' }).click()
+  await page.getByRole('button', { name: 'All moves', exact: true }).click()
+  await page.getByRole('button', { name: /1\. O-O/ }).click()
+  await expect(page.locator('#review-square-g1 [data-piece]')).toHaveAttribute('data-piece', 'wK')
+  await page.getByRole('button', { name: 'Open in analysis', exact: true }).click()
+  await expect(page.locator('#study-square-g1 [data-piece]')).toHaveAttribute('data-piece', 'wK')
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  const notation = page.getByRole('textbox', { name: 'PGN notation' })
+  await expect(notation).toHaveValue(/\[Variant "Chess960"\]/)
+  await expect(notation).toHaveValue(/1\. O-O/)
+})
+
+test('queues Chess960 castling by selecting the king and rook during the bot turn', async ({ page }) => {
+  let resumeEngine = () => {}
+  const engineGate = new Promise<void>((resolve) => { resumeEngine = resolve })
+  await page.route('**/engine/*.js', async (route) => {
+    await engineGate
+    await route.continue()
+  })
+  try {
+    await page.goto('/#play')
+    await page.getByRole('button', { name: 'Board settings' }).click()
+    await page.getByRole('checkbox', { name: /Enable premoves/ }).check()
+    await page.getByRole('button', { name: 'Done' }).click()
+    await page.locator('.bot-options summary').click()
+    await page.getByRole('combobox', { name: 'Variant', exact: true }).selectOption('chess960')
+    await page.getByRole('combobox', { name: 'Start from', exact: true }).selectOption('custom')
+    await page.getByLabel('Starting FEN').fill('4k3/p7/8/8/8/8/P7/5KR1 b G - 0 1')
+    await page.getByRole('button', { name: 'Start game', exact: true }).click()
+    await page.locator('#play-square-f1').click()
+    await page.locator('#play-square-g1').click()
+    await expect(page.getByRole('status').filter({ hasText: 'Queued f1' })).toBeVisible()
+    resumeEngine()
+    await expect(page.locator('#play-square-g1 [data-piece]')).toHaveAttribute('data-piece', 'wK', { timeout: 20000 })
+    await expect(page.locator('#play-square-f1 [data-piece]')).toHaveAttribute('data-piece', 'wR')
+  } finally {
+    resumeEngine()
+  }
+})

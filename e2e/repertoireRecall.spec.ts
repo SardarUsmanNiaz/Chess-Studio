@@ -1,0 +1,36 @@
+import { expect, test } from '@playwright/test'
+
+test('opening recall restores just the missed decision after reloading', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-05T10:00:00Z') })
+  await page.goto('/#analysis')
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  await page.getByRole('textbox', { name: 'PGN notation' }).fill('1. e4 e5 2. Nf3 Nc6 3. Bb5 *')
+  await page.getByRole('button', { name: 'Load game', exact: true }).click()
+  await page.getByRole('button', { name: 'Last position', exact: true }).click()
+  await page.getByRole('link', { name: 'Openings', exact: true }).click()
+  await page.getByRole('button', { name: 'Repertoire', exact: true }).click()
+  await page.getByRole('button', { name: 'Save current line', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Save line', exact: true }).click()
+  await page.getByRole('button', { name: 'Start opening recall' }).click()
+  const move = async (from: string, to: string) => {
+    await page.locator(`#opening-recall-square-${from}`).click()
+    await page.locator(`#opening-recall-square-${to}`).click()
+  }
+  await move('e2', 'e4')
+  await expect(page.getByText('Move 2 as White', { exact: true })).toBeVisible()
+  await move('g1', 'f3')
+  await expect(page.getByText('Move 3 as White', { exact: true })).toBeVisible()
+  await move('g2', 'g3')
+  await expect(page.getByText('Try again or show the saved move.')).toBeVisible()
+  await move('f1', 'b5')
+  await expect(page.getByRole('heading', { name: 'Recall complete', exact: true })).toBeVisible()
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Repertoire', exact: true }).click()
+  await expect(page.getByText('0 of 3 positions due', { exact: true })).toBeVisible()
+  await page.clock.fastForward(11 * 60_000)
+  await expect(page.getByText('1 of 3 positions due', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Start opening recall' }).click()
+  await expect(page.getByText('Move 3 as White', { exact: true })).toBeVisible()
+  await expect(page.locator('#opening-recall-square-f3 [data-piece]')).toHaveAttribute('data-piece', 'wN')
+})

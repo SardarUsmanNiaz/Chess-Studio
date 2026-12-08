@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+
+test('Analysis saves board marks and notes and exports them with the game', async ({ page }) => {
+  const note = 'Check the central squares before committing.\n\nKeep the knight flexible.'
+  await page.goto('/#analysis')
+  const board = page.getByRole('group', { name: 'Analysis chessboard' })
+  const drawArrows = page.getByRole('button', { name: 'Draw arrows', exact: true })
+  await expect(drawArrows).toBeEnabled()
+  await board.locator('#study-square-d4').click({ button: 'right' })
+  await expect(board.locator('#study-key-d4')).toHaveAttribute('data-marked', 'true')
+  await drawArrows.click()
+  await board.locator('#study-square-e2').click()
+  await board.locator('#study-square-e4').click()
+  await drawArrows.click()
+
+  await page.getByRole('button', { name: 'Blue', exact: true }).click()
+  const from = await board.locator('#study-square-g1').boundingBox()
+  const to = await board.locator('#study-square-f3').boundingBox()
+  if (!from || !to) throw new Error('Board squares are missing')
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 })
+  await page.mouse.up({ button: 'right' })
+
+  await page.getByRole('button', { name: 'Notes', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Position note' }).fill(note)
+  await page.getByRole('button', { name: 'Save note', exact: true }).click()
+  await expect(page.getByText('Position note saved.')).toBeVisible()
+
+  await page.reload()
+  await expect(board.locator('#study-key-d4')).toHaveAttribute('data-marked', 'true')
+  await page.getByRole('button', { name: 'Notes', exact: true }).click()
+  await expect(page.getByRole('textbox', { name: 'Position note' })).toHaveValue(note)
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  const pgn = page.getByRole('textbox', { name: 'PGN notation' })
+  await expect(pgn).toHaveValue(/\[%cal Ye2e4,Bg1f3\].*\[%csl Yd4\]/s)
+  await expect(pgn).toHaveValue(/Check the central squares before committing\.\n\nKeep the knight flexible\./)
+})
+
+test('the board independently hides evaluation and calculates an opponent threat', async ({ page }) => {
+  await page.goto('/#analysis')
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  await page.getByRole('button', { name: 'FEN', exact: true }).click()
+  await page.getByRole('textbox', { name: 'FEN notation' }).fill('7k/p4Q2/6K1/8/8/8/8/8 b - - 0 1')
+  await page.getByRole('button', { name: 'Load position' }).click()
+  await page.getByRole('checkbox', { name: 'Evaluation bar', exact: true }).uncheck()
+  await expect(page.locator('.analysis-workbench .eval-bar')).toHaveCount(0)
+  await expect(page.getByRole('switch', { name: 'Stockfish engine' })).toBeChecked()
+  await page.getByRole('checkbox', { name: 'Opponent threats', exact: true }).check()
+  await expect(page.getByText(/White threatens .+ if Black passes/)).toBeVisible({ timeout: 20000 })
+})
