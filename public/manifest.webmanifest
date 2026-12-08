@@ -1,0 +1,17 @@
+{
+  "name": "Chess Studio — Free Stockfish 18 Coach & Game Review",
+  "short_name": "Chess Studio",
+  "description": "Free, unlimited, local Stockfish 18 Game Review, Coach, Rated Puzzles, Opening Traps, and Bot Matches right in your browser.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#181715",
+  "theme_color": "#181715",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

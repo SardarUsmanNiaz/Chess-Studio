@@ -1,0 +1,14 @@
+node_modules/
+dist/
+public/engine/
+.scratch/
+test-results/
+playwright-report/
+.vite/
+.env
+.env.local
+.env.*.local
+*.log
+*.pdf
+.DS_Store
+Thumbs.db
