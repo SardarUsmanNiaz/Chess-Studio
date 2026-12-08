@@ -1,0 +1,60 @@
+.tablebase-panel .panel-heading {
+  border-bottom: 1px solid var(--border);
+}
+
+.tablebase-body {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 12px 15px 14px;
+}
+
+.tablebase-body :is(.field-hint, .form-error, .tablebase-result) { margin: 0; }
+.tablebase-result { color: var(--ink); font-size: .91rem; font-weight: 710; }
+.tablebase-source { color: var(--muted); font-size: .75rem; }
+.tablebase-panel [data-outcome='win'] { color: var(--accent); }
+.tablebase-panel [data-outcome='loss'] { color: var(--negative); }
+.tablebase-panel [data-outcome='draw'] { color: var(--muted); }
+
+.tablebase-panel :is(.tablebase-moves, .tablebase-drops) {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-height: 245px;
+  margin: 0;
+  padding: 3px;
+  overflow: auto;
+  list-style: none;
+}
+
+.tablebase-moves button, .tablebase-drops button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--inset);
+  color: var(--ink);
+  font-size: .85rem;
+  text-align: left;
+}
+
+.tablebase-moves button:hover, .tablebase-drops button:hover {
+  background: var(--raised);
+  border-color: var(--border-strong);
+}
+
+.tablebase-drops button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 3px 8px;
+}
+
+.tablebase-drops button[aria-current] { border-color: var(--accent); }
+.tablebase-drops small { grid-column: 1 / -1; color: var(--muted); }
+.tablebase-shift { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; }
+.tablebase-progress { width: 100%; accent-color: var(--accent); }
