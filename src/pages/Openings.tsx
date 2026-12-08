@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DEFAULT_POSITION, type Color } from 'chess.js'
-import { ArrowUpRight, BookOpen, BookmarkPlus, Check, Compass, GraduationCap, Search, Sparkles, Timer, Trash2 } from 'lucide-react'
+import { ArrowUpRight, BookOpen, BookmarkPlus, Check, Compass, GitBranch, GraduationCap, Search, Sparkles, Timer, Trash2 } from 'lucide-react'
 import { Chessboard } from 'react-chessboard'
 import { Dialog } from '../components/Dialog'
 import { OpeningExplorer } from '../components/OpeningExplorer'
 import { OpeningTraps } from '../components/OpeningTraps'
+import { OpeningTree } from '../components/OpeningTree'
 import { RepertoireRecall } from '../components/RepertoireRecall'
 import { RepertoireTrainer } from '../components/RepertoireTrainer'
 import { deleteRepertoire, listRepertoire, listRepertoireRecall, recordRepertoireRecall, saveRepertoire, type DrillProgress } from '../db/local'
@@ -121,7 +122,7 @@ export function Openings({ games, study, cursor, drills = [], sound = true, onLe
 }) {
   const detected = useMemo(() => findOpening(study, cursor), [study, cursor])
   const [selected, setSelected] = useState<Opening>(detected ?? featured[0] ?? openingCatalog[0])
-  const [view, setView] = useState<'explore' | 'traps' | 'repertoire'>('explore')
+  const [view, setView] = useState<'explore' | 'tree' | 'traps' | 'repertoire'>('explore')
   const [query, setQuery] = useState('')
   const [browseAll, setBrowseAll] = useState(false)
   const [limit, setLimit] = useState(pageSize)
@@ -217,13 +218,16 @@ export function Openings({ games, study, cursor, drills = [], sound = true, onLe
         <div><h1>Openings</h1><p>Explore named variations and practice your own lines.</p></div>
         <div className="segmented workshop-nav" role="group" aria-label="Opening tools">
           <button type="button" aria-pressed={view === 'explore'} onClick={() => { setView('explore'); setMessage(''); setRecall(undefined) }}><Compass size={16} /> Explorer</button>
+          <button type="button" aria-pressed={view === 'tree'} onClick={() => { setView('tree'); setMessage(''); setRecall(undefined) }}><GitBranch size={16} /> My Tree &amp; Scout</button>
           <button type="button" aria-pressed={view === 'traps'} onClick={() => { setView('traps'); setMessage(''); setRecall(undefined) }}><Sparkles size={16} /> Opening traps</button>
           <button type="button" aria-pressed={view === 'repertoire'} onClick={() => { setView('repertoire'); setMessage('') }}><GraduationCap size={17} /> Repertoire</button>
         </div>
       </div>
       {message && <p className="workshop-notice" role="status"><Check size={16} /> {message}</p>}
       {error && <p className="form-error workshop-page-error" role="alert">{error}</p>}
-      {view === 'traps' ? (
+      {view === 'tree' ? (
+        <OpeningTree games={games} onOpenAnalysis={onOpen} />
+      ) : view === 'traps' ? (
         <OpeningTraps
           drills={drills}
           sound={sound}

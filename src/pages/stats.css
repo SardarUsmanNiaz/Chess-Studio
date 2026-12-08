@@ -1,0 +1,152 @@
+.stats-scout-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface));
+}
+
+.stats-scout-copy h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.stats-scout-copy p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+.stats-scout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stats-dna-panel {
+  grid-column: span 2;
+}
+
+@media (max-width: 900px) {
+  .stats-dna-panel {
+    grid-column: span 1;
+  }
+}
+
+.stats-dna-body {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) minmax(240px, 1fr);
+  gap: 16px;
+  padding: 0 16px 16px;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .stats-dna-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stats-radar-wrap {
+  width: 100%;
+  height: 270px;
+}
+
+.stats-pillar-list {
+  display: grid;
+  gap: 10px;
+}
+
+.stats-pillar-row {
+  display: grid;
+  gap: 4px;
+}
+
+.stats-pillar-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  font-size: .84rem;
+}
+
+.stats-pillar-row small {
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.thrown-leads-list {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px 16px;
+}
+
+.thrown-lead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+}
+
+.thrown-lead-info strong {
+  display: block;
+  font-size: .86rem;
+}
+
+.thrown-lead-info small {
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.stats-workout-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.stats-workout-card strong {
+  font-size: .96rem;
+}
+
+.stats-workout-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+.tilt-callout {
+  display: grid;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.tilt-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tilt-numbers > div {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+}
+
+.tilt-numbers small {
+  display: block;
+  font-size: .72rem;
+  color: var(--muted);
+}
+
+.tilt-numbers strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
