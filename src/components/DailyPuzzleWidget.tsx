@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Calendar, Check, Lightbulb, RotateCcw, Sparkles, X } from 'lucide-react'
-import { CURATED_PUZZLES, type CuratedPuzzle } from '../data/puzzles'
+import { usePuzzleLibrary, type CuratedPuzzle } from '../data/puzzles'
 import { playChessSound } from '../lib/audio'
 import { openPosition } from '../lib/chess960'
 import { moveSound } from '../lib/preferences'
@@ -14,7 +14,8 @@ export function DailyPuzzleWidget({ solvedToday, sound, onSolved, onOpenFull }: 
   onSolved: (puzzle: CuratedPuzzle, clean: boolean) => Promise<void>
   onOpenFull: () => void
 }) {
-  const puzzle = useMemo(() => dailyPuzzleForDate(CURATED_PUZZLES), [])
+  const { puzzles } = usePuzzleLibrary()
+  const puzzle = useMemo(() => dailyPuzzleForDate(puzzles), [puzzles])
   const [step, setStep] = useState(0)
   const [status, setStatus] = useState<'playing' | 'replying' | 'solved'>('playing')
   const [missed, setMissed] = useState(false)
@@ -25,6 +26,13 @@ export function DailyPuzzleWidget({ solvedToday, sound, onSolved, onOpenFull }: 
   useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current) }, [])
 
   const boardState = useMemo(() => {
+    if (puzzle.preFen && puzzle.setupMove) {
+      try {
+        const pre = createStudy(puzzle.preFen)
+        const next = addMoves(pre, 'root', [puzzle.setupMove, ...puzzle.moves.slice(0, step)])
+        return next.study.nodes[next.cursor]
+      } catch { /* fall through */ }
+    }
     const base = createStudy(puzzle.fen)
     const played = puzzle.moves.slice(0, step)
     if (!played.length) return base.nodes.root

@@ -12,6 +12,15 @@ import { isBetterSprint, type SprintBest } from '../lib/tacticsSprint'
 import { defaultPuzzleRatingProfile, isBetterRush, updatePuzzleRating, type PuzzleRatingProfile, type RushBest, type RushMode } from '../lib/ratedPuzzles'
 import { todayDateKey, type ActivityKind, type DailyActivity } from '../lib/streaks'
 import type { CuratedPuzzle } from '../data/puzzles'
+import type { StoredMistakeTag } from '../lib/mistakeTags'
+import type { MultiChapterStudy } from '../lib/studies'
+import type { WoodpeckerSet } from '../lib/woodpecker'
+
+export type CachedMaiaModel = {
+  id: string
+  bytes: ArrayBuffer
+  cachedAt: number
+}
 
 export type DrillProgress = {
   id: string
@@ -50,6 +59,10 @@ const db = new Dexie('chess-studio') as Dexie & {
   rushBests: EntityTable<RushBest, 'id'>
   drills: EntityTable<DrillProgress, 'id'>
   activity: EntityTable<DailyActivity, 'date'>
+  woodpeckerSets: EntityTable<WoodpeckerSet, 'id'>
+  mistakeTags: EntityTable<StoredMistakeTag, 'id'>
+  studies: EntityTable<MultiChapterStudy, 'id'>
+  maiaModels: EntityTable<CachedMaiaModel, 'id'>
 }
 
 db.version(1).stores({ workspace: 'id', analysis: 'key' })
@@ -60,6 +73,12 @@ db.version(2).stores({
 db.version(3).stores({ sprint: 'id' })
 db.version(4).stores({ repertoireRecall: 'id' })
 db.version(5).stores({ puzzleStats: 'id', rushBests: 'id', drills: 'id', activity: 'date' })
+db.version(6).stores({
+  woodpeckerSets: 'id, createdAt',
+  mistakeTags: 'id, gameId',
+  studies: 'id, updatedAt',
+  maiaModels: 'id',
+})
 
 async function loadSprintBest(): Promise<SprintBest | undefined> {
   const best = await db.sprint.get('best')
@@ -155,14 +174,24 @@ export function updateGameMetadata(game: LibraryGame) {
   })
 }
 
+export const saveWoodpeckerSet = (set: WoodpeckerSet) => db.woodpeckerSets.put(set)
+export const deleteWoodpeckerSet = (id: string) => db.woodpeckerSets.delete(id)
+export const saveMistakeTag = (entry: StoredMistakeTag) => db.mistakeTags.put(entry)
+export const deleteMistakeTag = (id: string) => db.mistakeTags.delete(id)
+export const saveMultiChapterStudy = (study: MultiChapterStudy) => db.studies.put(study)
+export const deleteMultiChapterStudy = (id: string) => db.studies.delete(id)
+export const loadMaiaModel = (id: string) => db.maiaModels.get(id)
+export const saveMaiaModel = (model: CachedMaiaModel) => db.maiaModels.put(model)
+
 async function readStudioData() {
-  const [games, reviews, puzzles, preferences, jobs, sprintBest, savedPuzzleStats, rushBests, drills, activity] = await Promise.all([
+  const [games, reviews, puzzles, preferences, jobs, sprintBest, savedPuzzleStats, rushBests, drills, activity, woodpeckerSets, mistakeTags, studies] = await Promise.all([
     db.games.orderBy('playedAt').reverse().toArray(), db.reviews.toArray(), db.puzzles.orderBy('dueAt').toArray(),
     db.preferences.get('preferences'), db.jobs.orderBy('queuedAt').toArray(), loadSprintBest(),
     db.puzzleStats.get('rating'), db.rushBests.toArray(), db.drills.toArray(), db.activity.orderBy('date').toArray(),
+    db.woodpeckerSets.orderBy('createdAt').reverse().toArray(), db.mistakeTags.toArray(), db.studies.orderBy('updatedAt').reverse().toArray(),
   ])
   const puzzleStats: PuzzleRatingProfile = savedPuzzleStats ? { ...defaultPuzzleRatingProfile, ...savedPuzzleStats } : defaultPuzzleRatingProfile
-  return { games, reviews, puzzles, preferences: { ...defaultPreferences, ...preferences }, jobs, sprintBest, puzzleStats, rushBests, drills, activity }
+  return { games, reviews, puzzles, preferences: { ...defaultPreferences, ...preferences }, jobs, sprintBest, puzzleStats, rushBests, drills, activity, woodpeckerSets, mistakeTags, studies }
 }
 
 export type StudioData = Awaited<ReturnType<typeof readStudioData>>

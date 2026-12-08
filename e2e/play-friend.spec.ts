@@ -51,9 +51,9 @@ test('two friends connect via invite link, play live moves, chat, draw, and open
   await expect(host.getByRole('button', { name: 'Run game review', exact: true })).toBeEnabled()
 })
 
-test('Rated Puzzles loads the expanded 800+ offline puzzle library', async ({ page }) => {
+test('Rated Puzzles loads the expanded 2,500+ real CC0 puzzle library', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/#puzzles')
   await page.getByRole('button', { name: 'Rated puzzles', exact: true }).click()
-  await expect(page.getByRole('button', { name: /All \(8\d\d\)/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /All \(2\d{3}\)/ })).toBeVisible({ timeout: 10000 })
 })

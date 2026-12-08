@@ -74,10 +74,15 @@ export function selectNextRatedPuzzle(
   profile: PuzzleRatingProfile,
   theme?: PuzzleTheme | 'all',
   excludeId?: string,
+  opening?: string,
 ): CuratedPuzzle {
-  const filtered = theme && theme !== 'all'
+  let filtered = theme && theme !== 'all'
     ? puzzles.filter((p) => p.themes.includes(theme))
     : puzzles
+  if (opening && opening !== 'all') {
+    const byOpening = filtered.filter((p) => p.opening === opening)
+    if (byOpening.length) filtered = byOpening
+  }
   const pool = filtered.length ? filtered : puzzles
   const unsolved = pool.filter((p) => p.id !== excludeId && !profile.solvedIds.includes(p.id))
   const candidates = unsolved.length ? unsolved : pool.filter((p) => p.id !== excludeId)

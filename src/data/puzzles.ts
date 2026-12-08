@@ -1,4 +1,5 @@
-import { PACK_TITLES, PUZZLE_PACK_ROWS } from './puzzlePack'
+import { useEffect, useState } from 'react'
+import { Chess } from 'chess.js'
 
 export type PuzzleTheme =
   | 'Mate in 1'
@@ -11,6 +12,8 @@ export type PuzzleTheme =
   | 'Deflection'
   | 'Sacrifice'
   | 'Endgame'
+  | 'Mate in 3'
+  | 'Promotion'
 
 export type CuratedPuzzle = {
   id: string
@@ -18,6 +21,10 @@ export type CuratedPuzzle = {
   rating: number
   themes: readonly PuzzleTheme[]
   fen: string
+  /** Optional pre-blunder FEN + opponent setup move animated right before your turn */
+  preFen?: string
+  setupMove?: string
+  opening?: string
   /** Alternating player move, opponent forcing reply, player move, ... (odd length) */
   moves: readonly string[]
   hint: string
@@ -26,6 +33,7 @@ export type CuratedPuzzle = {
 export const PUZZLE_THEMES: readonly PuzzleTheme[] = [
   'Mate in 1', 'Mate in 2', 'Back Rank', 'Fork', 'Pin',
   'Skewer', 'Discovered Attack', 'Deflection', 'Sacrifice', 'Endgame',
+  'Mate in 3', 'Promotion',
 ]
 
 const HANDCRAFTED_PUZZLES: readonly CuratedPuzzle[] = [
@@ -450,6 +458,7 @@ const HANDCRAFTED_PUZZLES: readonly CuratedPuzzle[] = [
 const THEME_HINTS: Record<PuzzleTheme, string> = {
   'Mate in 1': 'Spot the single forcing move that delivers checkmate immediately.',
   'Mate in 2': 'Start with a forcing check or sacrifice that leaves no escape on move two.',
+  'Mate in 3': 'Calculate a forcing 3-move checkmate sequence — look at checks and sacrifices first.',
   'Back Rank': 'Exploit the opponent’s trapped king on the back rank.',
   Fork: 'Find a move that attacks two valuable targets at the same time.',
   Pin: 'Pin a high-value piece to the king or pile pressure onto a pinned defender.',
@@ -458,21 +467,86 @@ const THEME_HINTS: Record<PuzzleTheme, string> = {
   Deflection: 'Draw the overloaded defender away from its key defensive duty.',
   Sacrifice: 'Calculate a bold sacrifice that shatters the defense or wins decisive material.',
   Endgame: 'Calculate precisely — push your passed pawn or strike with an endgame tactic.',
+  Promotion: 'Find the forcing sequence that pushes your pawn to promotion.',
 }
 
-const PACKED_PUZZLES: readonly CuratedPuzzle[] = PUZZLE_PACK_ROWS.map(([id, rating, themeField, titleIdx, fen, movesStr]) => {
-  const themeIndices = Array.isArray(themeField) ? themeField : [themeField]
-  const themes = themeIndices.map((idx) => PUZZLE_THEMES[idx]).filter(Boolean)
-  const primary = themes[0] ?? 'Fork'
-  return {
-    id,
-    title: PACK_TITLES[titleIdx] ?? 'Tactical Strike',
-    rating,
-    themes,
-    fen,
-    moves: movesStr.split(' '),
-    hint: THEME_HINTS[primary],
-  }
-})
+const THEME_TITLES: Record<PuzzleTheme, string> = {
+  'Mate in 1': 'Checkmate in 1',
+  'Mate in 2': 'Checkmate in 2',
+  'Mate in 3': 'Checkmate in 3',
+  'Back Rank': 'Back-Rank Strike',
+  Fork: 'Tactical Fork',
+  Pin: 'Winning Pin',
+  Skewer: 'Royal Skewer',
+  'Discovered Attack': 'Discovered Attack',
+  Deflection: 'Overloaded Defender',
+  Sacrifice: 'Decisive Sacrifice',
+  Endgame: 'Endgame Tactic',
+  Promotion: 'Pawn Promotion',
+}
 
-export const CURATED_PUZZLES: readonly CuratedPuzzle[] = [...HANDCRAFTED_PUZZLES, ...PACKED_PUZZLES]
+export const CURATED_PUZZLES: readonly CuratedPuzzle[] = HANDCRAFTED_PUZZLES
+
+let cachedFullLibrary: readonly CuratedPuzzle[] | undefined
+let cachedOpenings: readonly string[] | undefined
+let loadingPromise: Promise<{ puzzles: readonly CuratedPuzzle[]; openings: readonly string[] }> | undefined
+
+export async function loadPuzzleLibrary(): Promise<{ puzzles: readonly CuratedPuzzle[]; openings: readonly string[] }> {
+  if (cachedFullLibrary && cachedOpenings) {
+    return { puzzles: cachedFullLibrary, openings: cachedOpenings }
+  }
+  if (!loadingPromise) {
+    loadingPromise = import('./cc0PuzzlePack').then(({ CC0_OPENINGS, CC0_PUZZLE_ROWS }) => {
+      const decoded: CuratedPuzzle[] = []
+      for (const [id, rating, themeField, openingIdx, preFen, movesStr] of CC0_PUZZLE_ROWS) {
+        const allMoves = movesStr.split(' ')
+        const setupMove = allMoves[0]
+        const solution = allMoves.slice(1)
+        try {
+          const chess = new Chess(preFen)
+          chess.move(setupMove)
+          const fen = chess.fen()
+          const themeIndices = Array.isArray(themeField) ? themeField : [themeField]
+          const themes = themeIndices.map((idx) => PUZZLE_THEMES[idx]).filter(Boolean)
+          const primary = themes[0] ?? 'Fork'
+          const opening = openingIdx >= 0 ? CC0_OPENINGS[openingIdx] : undefined
+          decoded.push({
+            id,
+            title: opening ? `${opening} · ${THEME_TITLES[primary]}` : THEME_TITLES[primary],
+            rating,
+            themes,
+            fen,
+            preFen,
+            setupMove,
+            opening,
+            moves: solution,
+            hint: THEME_HINTS[primary],
+          })
+        } catch { /* skip any corrupted entry */ }
+      }
+      cachedFullLibrary = [...HANDCRAFTED_PUZZLES, ...decoded]
+      cachedOpenings = CC0_OPENINGS
+      return { puzzles: cachedFullLibrary, openings: cachedOpenings }
+    })
+  }
+  return loadingPromise
+}
+
+export function usePuzzleLibrary() {
+  const [state, setState] = useState<{ puzzles: readonly CuratedPuzzle[]; openings: readonly string[]; loaded: boolean }>(() => ({
+    puzzles: cachedFullLibrary ?? HANDCRAFTED_PUZZLES,
+    openings: cachedOpenings ?? [],
+    loaded: Boolean(cachedFullLibrary),
+  }))
+
+  useEffect(() => {
+    if (state.loaded) return
+    let alive = true
+    void loadPuzzleLibrary().then(({ puzzles, openings }) => {
+      if (alive) setState({ puzzles, openings, loaded: true })
+    })
+    return () => { alive = false }
+  }, [state.loaded])
+
+  return state
+}

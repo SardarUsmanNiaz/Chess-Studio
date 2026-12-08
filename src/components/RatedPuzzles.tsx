@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Calendar, Check, Crosshair, Flame, Lightbulb, Sparkles, TrendingUp, X } from 'lucide-react'
-import { CURATED_PUZZLES, PUZZLE_THEMES, type CuratedPuzzle, type PuzzleTheme } from '../data/puzzles'
+import { ArrowRight, BookOpen, Calendar, Check, Crosshair, Flame, Lightbulb, Sparkles, TrendingUp, X } from 'lucide-react'
+import { CURATED_PUZZLES, PUZZLE_THEMES, usePuzzleLibrary, type CuratedPuzzle, type PuzzleTheme } from '../data/puzzles'
 import { variationSan } from '../engine/uci'
 import { playChessSound } from '../lib/audio'
 import { openPosition } from '../lib/chess960'
@@ -10,6 +10,7 @@ import { todayDateKey } from '../lib/streaks'
 import { addMoves, createStudy, type MoveInput, type Study } from '../lib/study'
 import { StudyBoard } from './Board'
 import { BotAvatar } from './BotAvatar'
+import { CelebrationBurst } from './CelebrationBurst'
 
 type SolveState = {
   puzzle: CuratedPuzzle
@@ -39,9 +40,12 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
   onComplete: (puzzle: CuratedPuzzle, solved: boolean, isDaily: boolean) => Promise<{ delta: number }>
   onOpenAnalysis: (study: Study, cursor?: string) => void
 }) {
+  const { puzzles, openings, loaded } = usePuzzleLibrary()
   const [theme, setTheme] = useState<PuzzleTheme | 'all'>('all')
+  const [opening, setOpening] = useState<string>('all')
   const [sessionLog, setSessionLog] = useState<SessionEntry[]>([])
-  const daily = useMemo(() => dailyPuzzleForDate(CURATED_PUZZLES), [])
+  const [settingUp, setSettingUp] = useState(false)
+  const daily = useMemo(() => dailyPuzzleForDate(puzzles), [puzzles])
   const dailyDone = profile.dailySolvedDate === todayDateKey()
   const [state, setState] = useState<SolveState>(() => ({
     puzzle: selectNextRatedPuzzle(CURATED_PUZZLES, profile, 'all'),
@@ -52,8 +56,30 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
     status: 'playing',
   }))
   const replyTimer = useRef<number | undefined>(undefined)
+  const setupTimer = useRef<number | undefined>(undefined)
 
-  useEffect(() => () => { if (replyTimer.current) window.clearTimeout(replyTimer.current) }, [])
+  useEffect(() => () => {
+    if (replyTimer.current) window.clearTimeout(replyTimer.current)
+    if (setupTimer.current) window.clearTimeout(setupTimer.current)
+  }, [])
+
+  // Animate opponent's setup blunder onto the board whenever a puzzle with preFen loads
+  useEffect(() => {
+    if (setupTimer.current) window.clearTimeout(setupTimer.current)
+    if (!state.puzzle.preFen || !state.puzzle.setupMove || state.step > 0) {
+      setSettingUp(false)
+      return
+    }
+    setSettingUp(true)
+    setupTimer.current = window.setTimeout(() => {
+      setSettingUp(false)
+      try {
+        const move = openPosition(state.puzzle.preFen!).move(state.puzzle.setupMove!)
+        if (move?.san) moveSound(sound, { san: move.san })
+      } catch { /* ignore */ }
+    }, 220)
+    return () => { if (setupTimer.current) window.clearTimeout(setupTimer.current) }
+  }, [state.puzzle.id])
 
   useEffect(() => {
     if (!dailyRequest) return
@@ -62,12 +88,22 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
   }, [dailyRequest, daily])
 
   const boardState = useMemo(() => {
+    if (state.puzzle.preFen && state.puzzle.setupMove) {
+      const preStudy = createStudy(state.puzzle.preFen)
+      if (settingUp && state.step === 0) {
+        return { study: preStudy, node: preStudy.nodes.root }
+      }
+      try {
+        const result = addMoves(preStudy, 'root', [state.puzzle.setupMove, ...state.puzzle.moves.slice(0, state.step)])
+        return { study: result.study, node: result.study.nodes[result.cursor] }
+      } catch { /* fall through to fen */ }
+    }
     const base = createStudy(state.puzzle.fen)
     const playedMoves = state.puzzle.moves.slice(0, state.step)
     if (!playedMoves.length) return { study: base, node: base.nodes.root }
     const result = addMoves(base, 'root', [...playedMoves])
     return { study: result.study, node: result.study.nodes[result.cursor] }
-  }, [state.puzzle, state.step])
+  }, [state.puzzle, state.step, settingUp])
 
   const playedSan = useMemo(() => {
     if (!state.step) return []
@@ -80,9 +116,9 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
   const totalPlayerMoves = Math.ceil(state.puzzle.moves.length / 2)
   const completedPlayerMoves = Math.ceil(state.step / 2)
 
-  function loadNext(nextTheme: PuzzleTheme | 'all' = theme) {
+  function loadNext(nextTheme: PuzzleTheme | 'all' = theme, nextOpening: string = opening) {
     if (replyTimer.current) window.clearTimeout(replyTimer.current)
-    const next = selectNextRatedPuzzle(CURATED_PUZZLES, profile, nextTheme, state.puzzle.id)
+    const next = selectNextRatedPuzzle(puzzles, profile, nextTheme, state.puzzle.id, nextOpening)
     setState({ puzzle: next, isDaily: false, step: 0, hintLevel: 0, missed: false, status: 'playing' })
   }
 
@@ -152,6 +188,7 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
     <div className="rated-puzzles-shell">
       <div className="workspace-grid practice-grid">
         <section className="board-workbench rated-board-stage" aria-label="Rated puzzle board">
+          {state.status === 'solved' && !state.missed && <CelebrationBurst triggerKey={`${state.puzzle.id}-solved`} label="SOLVED!" />}
           <div className="board-topline">
             <div className="turn-status">
               <span className={`side-dot ${solverColor}`} />
@@ -165,7 +202,7 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
             label="Rated puzzle chessboard"
             node={boardState.node}
             flipped={solverColor === 'b'}
-            interactive={state.status === 'playing'}
+            interactive={state.status === 'playing' && !settingUp}
             bestMove={state.hintLevel >= 2 && state.status === 'playing' ? expectedMove : undefined}
             play={play}
           />
@@ -209,6 +246,7 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
                   <h2 id="rated-puzzle-title">{state.puzzle.title}</h2>
                   <div className="rated-theme-tags">
                     {state.puzzle.themes.map((t) => <span key={t} className="rated-theme-tag">{t}</span>)}
+                    {state.puzzle.opening && <span className="rated-theme-tag rated-opening-tag"><BookOpen size={11} /> {state.puzzle.opening}</span>}
                   </div>
                 </div>
               </div>
@@ -291,14 +329,34 @@ export function RatedPuzzles({ profile, sound, dailyRequest, onComplete, onOpenA
                 </div>
               </div>
             )}
+            {openings.length > 0 && (
+              <div className="rated-theme-chips-wrap">
+                <small><BookOpen size={13} /> Filter by opening</small>
+                <label className="rated-theme-filter">
+                  <span className="sr-only">Opening family</span>
+                  <select
+                    aria-label="Opening family"
+                    value={opening}
+                    onChange={(event) => {
+                      const nextOpening = event.target.value
+                      setOpening(nextOpening)
+                      loadNext(theme, nextOpening)
+                    }}
+                  >
+                    <option value="all">All openings ({openings.length} families)</option>
+                    {openings.map((name) => <option key={name} value={name}>{name}</option>)}
+                  </select>
+                </label>
+              </div>
+            )}
             <div className="rated-theme-chips-wrap">
-              <small>Drill by motif</small>
+              <small>Drill by motif {loaded ? `· ${puzzles.length.toLocaleString()} real puzzles` : ''}</small>
               <div className="rated-theme-chips">
-                <button type="button" className="rated-theme-chip" aria-pressed={theme === 'all'} onClick={() => { setTheme('all'); loadNext('all') }}>
-                  All ({CURATED_PUZZLES.length})
+                <button type="button" className="rated-theme-chip" aria-pressed={theme === 'all'} onClick={() => { setTheme('all'); loadNext('all', opening) }}>
+                  All ({puzzles.length})
                 </button>
                 {PUZZLE_THEMES.map((item) => (
-                  <button key={item} type="button" className="rated-theme-chip" aria-pressed={theme === item} onClick={() => { setTheme(item); loadNext(item) }}>
+                  <button key={item} type="button" className="rated-theme-chip" aria-pressed={theme === item} onClick={() => { setTheme(item); loadNext(item, opening) }}>
                     {item}
                   </button>
                 ))}

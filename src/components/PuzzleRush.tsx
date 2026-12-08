@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, Flame, Heart, RotateCcw, Timer, Trophy, X } from 'lucide-react'
-import { CURATED_PUZZLES } from '../data/puzzles'
+import { usePuzzleLibrary } from '../data/puzzles'
 import { playChessSound } from '../lib/audio'
 import { openPosition } from '../lib/chess960'
 import { moveSound } from '../lib/preferences'
@@ -16,6 +16,7 @@ export function PuzzleRush({ bests, sound, onSaveBest, onOpenAnalysis }: {
   onSaveBest: (mode: RushMode, solved: number, elapsedMs: number) => Promise<void>
   onOpenAnalysis: (study: Study, cursor?: string) => void
 }) {
+  const { puzzles } = usePuzzleLibrary()
   const [selectedMode, setSelectedMode] = useState<RushMode>('3m')
   const [run, setRun] = useState<RushRun>()
   const [step, setStep] = useState(0)
@@ -31,6 +32,13 @@ export function PuzzleRush({ bests, sound, onSaveBest, onOpenAnalysis }: {
 
   const boardState = useMemo(() => {
     if (!puzzle) return undefined
+    if (puzzle.preFen && puzzle.setupMove) {
+      try {
+        const pre = createStudy(puzzle.preFen)
+        const next = addMoves(pre, 'root', [puzzle.setupMove, ...puzzle.moves.slice(0, step)])
+        return { study: next.study, node: next.study.nodes[next.cursor] }
+      } catch { /* fall through */ }
+    }
     const base = createStudy(puzzle.fen)
     const moves = puzzle.moves.slice(0, step)
     if (!moves.length) return { study: base, node: base.nodes.root }
@@ -73,7 +81,7 @@ export function PuzzleRush({ bests, sound, onSaveBest, onOpenAnalysis }: {
     setReplying(false)
     const duration = RUSH_MODES[mode].durationMs
     setSeconds(duration ? duration / 1000 : 0)
-    setRun(startRushRun(CURATED_PUZZLES, mode, Date.now()))
+    setRun(startRushRun(puzzles, mode, Date.now()))
     playChessSound(sound, 'gameStart')
   }
 
