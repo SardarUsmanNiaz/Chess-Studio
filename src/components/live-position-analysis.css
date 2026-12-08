@@ -1,0 +1,47 @@
+.live-analysis {
+  --live-plate: var(--surface);
+  --live-well: var(--inset);
+  --live-line: var(--border);
+  --live-blue: var(--accent);
+  --live-note: light-dark(#495e76, #a8b8cc);
+  --live-warm: light-dark(#202d42, #fff3e2);
+}
+.live-analysis { overflow: hidden; border: 1px solid var(--live-line); border-radius: 10px; background: var(--live-plate); scroll-margin-top: 10px; }
+.live-analysis[data-enabled='true'] { border-color: color-mix(in srgb, var(--live-blue) 40%, var(--live-line)); }
+.live-analysis-header { display: flex; align-items: center; gap: 11px; padding: 13px 14px; }
+.live-analysis-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--live-line); border-radius: 8px; background: var(--live-well); color: var(--live-blue); }
+.live-analysis-header h2 { margin: 0; color: var(--live-warm); font-size: 1.08rem; font-weight: 760; line-height: 1.13; letter-spacing: -.025em; }
+.live-analysis-header p { margin: 3px 0 0; color: var(--live-note); font-size: .76rem; line-height: 1.2; }
+.live-analysis-switch { display: flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 5px; padding: 0 2px 0 8px; margin-inline-start: auto; color: var(--live-note); font-size: .78rem; font-weight: 750; }
+.live-analysis-switch[aria-checked='true'] { color: var(--live-blue); }
+.live-analysis-switch[aria-checked='true'] .switch-track { border-color: var(--live-blue); background: color-mix(in srgb, var(--live-blue) 20%, var(--live-well)); }
+.live-analysis-switch[aria-checked='true'] .switch-track span { transform: translateX(16px); background: var(--live-blue); }
+.live-analysis-off { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px 15px; border-top: 1px solid var(--live-line); background: var(--live-well); }
+.live-analysis-off svg { color: var(--live-blue); margin-top: 2px; }
+.live-analysis-off strong { color: var(--ink); font-size: .87rem; }
+.live-analysis-off p { margin: 2px 0 0; color: var(--live-note); font-size: .8rem; line-height: 1.4; }
+.live-analysis-meta { display: flex; justify-content: space-between; align-items: center; gap: 7px; padding: 7px 14px; border-block: 1px solid var(--live-line); background: var(--live-well); color: var(--live-note); font-size: .75rem; font-weight: 680; }
+.live-analysis-meta > span:last-child { white-space: nowrap; }
+.live-analysis-working { color: var(--live-blue); }
+.live-analysis-best { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .88fr); }
+.live-analysis-best > div { min-width: 0; display: grid; align-content: center; gap: 4px; padding: 12px 14px 10px; }
+.live-analysis-best > div + div { border-inline-start: 1px solid var(--live-line); }
+.live-analysis-best span { display: flex; align-items: center; gap: 5px; color: var(--live-note); font-size: .78rem; font-weight: 680; }
+.live-analysis-best svg { color: var(--live-blue); }
+.live-analysis-best strong { color: var(--live-warm); font-size: clamp(1.65rem, 3vw, 2.6rem); font-weight: 750; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.live-analysis-best > div + div strong { color: var(--live-blue); }
+.live-analysis-lines { display: grid; margin: 0; padding: 0; list-style: none; }
+.live-analysis-lines li { display: grid; grid-template-columns: 49px minmax(0, 1fr); align-items: baseline; gap: 9px; padding: 8px 14px; border-top: 1px solid var(--live-line); color: var(--live-note); font-size: .82rem; }
+.live-analysis-lines li:first-child { color: var(--ink); background: var(--live-well); }
+.live-analysis-lines li strong { color: var(--live-blue); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.live-analysis-lines li span { white-space: pre-wrap; }
+.live-analysis-error { margin: 0; padding: 8px 14px; border-top: 1px solid var(--live-line); color: var(--negative); font-size: .8rem; }
+.live-analysis-link { display: none; }
+
+@media (max-width: 800px) {
+  .live-analysis-link { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 41px; padding: 4px 8px; margin-block: 1px 5px; border: 1px solid var(--border); border-radius: 6px; background: var(--inset); color: var(--accent); text-align: start; font-size: .77rem; font-weight: 700; }
+  .live-analysis-link > span { flex: 1; }
+  .live-analysis-link > strong { color: var(--ink); white-space: nowrap; }
+  .live-analysis-link > strong span { margin-inline-start: 5px; color: var(--accent); font-variant-numeric: tabular-nums; }
+}
+

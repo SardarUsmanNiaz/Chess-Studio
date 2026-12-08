@@ -1,0 +1,146 @@
+.pnp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(290px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.pnp-board-col {
+  display: grid;
+  gap: 10px;
+}
+
+.pnp-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+}
+
+.pnp-player-row[data-active='true'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--inset));
+}
+
+.pnp-player-id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pnp-player-id > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.pnp-side-col {
+  display: grid;
+  gap: 14px;
+}
+
+.pnp-controls-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.pnp-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pnp-panel-head svg {
+  color: var(--accent);
+}
+
+.pnp-panel-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.pnp-panel-head p {
+  margin: 2px 0 0;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.pnp-pace-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pnp-pace-pills button {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pnp-pace-pills button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--inset));
+}
+
+.pnp-toggles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pnp-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.play-mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+}
+
+.play-mode-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 730;
+  cursor: pointer;
+}
+
+.play-mode-switch button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .24);
+}
+
+@media (max-width: 900px) {
+  .pnp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

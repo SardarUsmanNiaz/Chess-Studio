@@ -1,0 +1,355 @@
+.friend-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.friend-lobby-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.friend-card-head {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+
+.friend-icon-pill {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--inset));
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+  color: var(--accent);
+}
+
+.friend-icon-pill.secondary {
+  color: #5c8bb0;
+  background: rgba(92, 139, 176, 0.14);
+  border-color: rgba(92, 139, 176, 0.34);
+}
+
+.friend-card-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 820;
+}
+
+.friend-card-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.45;
+}
+
+.friend-field-group {
+  display: grid;
+  gap: 7px;
+}
+
+.friend-field-label {
+  font-size: .78rem;
+  font-weight: 720;
+  color: var(--muted);
+}
+
+.friend-create-btn {
+  min-height: 44px;
+  font-size: .92rem;
+}
+
+.friend-join-form {
+  display: grid;
+  gap: 10px;
+}
+
+.friend-how-it-works {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+}
+
+.friend-how-it-works h3 {
+  margin: 0 0 6px;
+  font-size: .82rem;
+  font-weight: 780;
+  color: var(--ink);
+}
+
+.friend-how-it-works ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.42;
+}
+
+.friend-match-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.friend-board-col {
+  display: grid;
+  gap: 10px;
+}
+
+.friend-board-wrap {
+  position: relative;
+}
+
+.friend-seat-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.friend-you-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--accent);
+  font-size: .68rem;
+  font-weight: 780;
+}
+
+.friend-side-col {
+  display: grid;
+  gap: 12px;
+}
+
+.friend-status-panel {
+  display: grid;
+  gap: 11px;
+  padding: 14px 16px;
+}
+
+.friend-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.friend-conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 760;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--muted);
+}
+
+.friend-conn-pill[data-tone='live'] {
+  color: var(--positive);
+  border-color: color-mix(in srgb, var(--positive) 42%, var(--border));
+  background: color-mix(in srgb, var(--positive) 12%, var(--inset));
+}
+
+.friend-pace-badge {
+  font-size: .78rem;
+  font-weight: 740;
+  color: var(--muted);
+}
+
+.friend-invite-box {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--inset));
+}
+
+.friend-invite-box p {
+  margin: 0;
+  font-size: .8rem;
+  color: var(--ink);
+}
+
+.friend-invite-url-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.friend-invite-url-row input {
+  min-width: 0;
+  padding: 0 9px;
+  min-height: 36px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .78rem;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.friend-invite-url-row .button {
+  min-height: 36px;
+  padding-inline: 11px;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.friend-test-tab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .75rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.friend-test-tab-link:hover {
+  text-decoration: underline;
+}
+
+.friend-turn-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  font-size: .86rem;
+}
+
+.friend-turn-banner[data-mine='true'] {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--inset));
+}
+
+.friend-turn-banner .text-button {
+  margin-inline-start: auto;
+}
+
+.friend-offer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--warning) 48%, var(--border));
+  background: color-mix(in srgb, var(--warning) 12%, var(--inset));
+  font-size: .82rem;
+}
+
+.friend-offer-banner > div {
+  display: flex;
+  gap: 6px;
+}
+
+.friend-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.friend-chat-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.friend-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.friend-chat-log {
+  display: grid;
+  gap: 4px;
+  max-height: 118px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  font-size: .8rem;
+  scrollbar-width: thin;
+}
+
+.friend-chat-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: .77rem;
+}
+
+.friend-chat-msg {
+  margin: 0;
+  line-height: 1.38;
+}
+
+.friend-chat-msg.is-system {
+  color: var(--accent);
+  font-style: italic;
+  font-size: .76rem;
+}
+
+.friend-quick-emotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.friend-quick-emotes button {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--ink);
+  font-size: .73rem;
+  font-weight: 660;
+  cursor: pointer;
+}
+
+.friend-quick-emotes button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.friend-chat-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.friend-chat-form input {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--ink);
+  font-size: .82rem;
+}
+
+@media (max-width: 900px) {
+  .friend-lobby-grid,
+  .friend-match-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
