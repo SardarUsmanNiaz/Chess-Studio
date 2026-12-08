@@ -1,0 +1,50 @@
+.explorer-panel {
+  display: grid; gap: 10px; padding: 12px 14px;
+}
+.explorer-sources {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  padding: 3px; border-radius: 7px; background: var(--inset); border: 1px solid var(--border);
+}
+.explorer-sources button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 34px; border: 0; border-radius: 5px; background: transparent;
+  color: var(--muted); font-size: .79rem; font-weight: 680; cursor: pointer;
+}
+.explorer-sources button:hover:not(:disabled) { color: var(--ink); }
+.explorer-sources button[aria-pressed='true'] {
+  background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px #0001;
+}
+.explorer-opening-tag {
+  display: flex; align-items: center; gap: 6px; padding: 6px 9px;
+  border-radius: 6px; background: var(--inset); font-size: .8rem; color: var(--muted);
+}
+.explorer-opening-tag strong { color: var(--accent); font-weight: 760; }
+.explorer-status { margin: 4px 0; font-size: .84rem; color: var(--muted); line-height: 1.45; }
+.explorer-error { color: var(--danger, #b91c1c); }
+.explorer-table { display: grid; gap: 3px; }
+.explorer-table-head {
+  display: grid; grid-template-columns: 54px 52px minmax(0, 1fr); gap: 8px;
+  padding: 0 6px 4px; font-size: .71rem; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.explorer-row {
+  display: grid; grid-template-columns: 54px 52px minmax(0, 1fr); gap: 8px; align-items: center;
+  min-height: 36px; padding: 4px 6px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--ink); text-align: left; cursor: pointer;
+}
+.explorer-row:hover, .explorer-row:focus-visible {
+  background: var(--inset); border-color: var(--border);
+}
+.explorer-san { font-size: .9rem; font-weight: 740; }
+.explorer-count { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.explorer-bar {
+  display: flex; height: 20px; border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--border); font-size: .68rem; font-weight: 740;
+  font-variant-numeric: tabular-nums;
+}
+.explorer-bar > span {
+  display: grid; place-items: center; overflow: hidden; white-space: nowrap;
+}
+.explorer-bar-w { background: #f2efe9; color: #1f2421; }
+.explorer-bar-d { background: #8f9691; color: #ffffff; }
+.explorer-bar-b { background: #262c29; color: #f4f1ea; }

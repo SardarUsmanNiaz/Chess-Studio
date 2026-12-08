@@ -1,0 +1,78 @@
+.opening-workshop .workshop-nav { margin: 0; flex-shrink: 0; }
+.opening-workshop .workshop-nav button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 0 12px; }
+.workshop-grid, .workshop-trainer { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.workshop-catalog .panel-heading, .workshop-results .panel-heading, .workshop-repertoire .panel-heading, .workshop-training-info .panel-heading { border-bottom: 1px solid var(--border); }
+.workshop-search { padding: 15px 16px 0; }
+.workshop-search-input { position: relative; }
+.workshop-search svg { position: absolute; inset-inline-start: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.workshop-search input { padding-inline-start: 36px; }
+.workshop-catalog-caption { min-height: 39px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: .81rem; }
+.workshop-catalog-list, .workshop-repertoire-list { padding: 0; margin: 0; list-style: none; }
+.workshop-catalog-list { padding: 0 9px 8px; max-height: 448px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #53636f transparent; }
+.workshop-catalog-list button {
+  min-height: 44px; padding: 7px 10px; width: 100%; display: grid; grid-template-columns: 47px minmax(0, 1fr) 12px;
+  align-items: center; gap: 9px; border: 1px solid transparent; border-radius: 7px; text-align: left; color: var(--ink); font-size: .92rem;
+}
+.workshop-catalog-list li + li { margin-top: 2px; }
+.workshop-catalog-list button:hover { background: var(--raised); }
+.workshop-catalog-list button[aria-pressed='true'] { background: var(--inset); border-color: var(--border); }
+.workshop-catalog-list button[aria-pressed='true'] .workshop-eco { color: var(--accent); }
+.workshop-catalog-action { color: var(--muted); font-size: 1.1rem; }
+.workshop-eco { color: var(--muted); font-size: .8rem; font-weight: 740; font-variant-numeric: tabular-nums; }
+.workshop-reference-wrap { min-width: 0; }
+.workshop-reference { display: grid; justify-items: start; gap: 15px; padding: 19px; }
+.workshop-reference-details { min-width: 0; }
+.workshop-reference h2 { margin: 4px 0 6px; font: 510 clamp(1.85rem, 3.15vw, 2.65rem)/1 'Newsreader Variable', Georgia, serif; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.workshop-reference-notation { color: var(--muted); margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+.workshop-preview { max-width: 332px; justify-self: center; margin-block: 3px; }
+.workshop-preview [data-piece] svg { transform: scale(.91); }
+.workshop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.workshop-results { margin-top: 16px; }
+.workshop-results .panel-title p { white-space: normal; }
+.workshop-results-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+.workshop-results-table th, .workshop-results-table td { padding: 9px 15px; border-bottom: 1px solid var(--border); }
+.workshop-results-table thead { color: var(--muted); font-size: .8rem; }
+.workshop-results-table tbody th { font-weight: 640; }
+.workshop-results-table td { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.workshop-win { color: var(--positive); }
+.workshop-loss { color: var(--negative, #f3aea6); }
+.workshop-results-footer { display: flex; justify-content: center; padding: 4px 12px; }
+.workshop-empty { margin: 0; padding: 18px 16px; color: var(--muted); font-size: .9rem; }
+.workshop-empty p { margin: 0; }
+.workshop-notice { display: flex; align-items: center; gap: 7px; min-height: 40px; margin: 0 0 11px; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--inset); color: var(--positive); font-size: .88rem; }
+.workshop-page-error { margin: 0 0 10px; }
+.workshop-repertoire-list li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 16px; }
+.workshop-repertoire-list li + li { border-top: 1px solid var(--border); }
+.workshop-recall-summary { margin-bottom: 14px; }
+.workshop-recall-summary .panel-heading { flex-wrap: wrap; }
+.workshop-recall-summary .field-hint { margin: 0; }
+.workshop-recall-finished { display: grid; justify-items: center; gap: 11px; padding: 24px 16px; text-align: center; }
+.workshop-recall-finished h2 { margin: 0; font-size: 1.25rem; }
+.workshop-recall-finished p { margin: 0; color: var(--muted); }
+.workshop-saved-title { display: flex; gap: 9px; align-items: center; }
+.workshop-saved-title h3 { margin: 0; font-size: .96rem; overflow-wrap: anywhere; }
+.workshop-saved-title p { margin: 3px 0 0; color: var(--muted); font-size: .82rem; }
+.workshop-training-board { max-width: 560px; }
+.workshop-training-info .panel-title h2 { overflow-wrap: anywhere; }
+.workshop-training-info .workshop-actions { padding: 0 15px 15px; }
+.workshop-training-feedback { padding: 4px 15px 14px; }
+.workshop-training-feedback h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 5px; font-size: 1.06rem; }
+.workshop-training-feedback p { margin: 0; color: var(--muted); font-size: .9rem; }
+.workshop-counter { color: var(--accent); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.workshop-progress { display: block; appearance: none; width: calc(100% - 30px); height: 7px; margin: 13px 15px; border: 0; border-radius: 8px; overflow: hidden; background: var(--raised); }
+.workshop-progress::-webkit-progress-bar { background: var(--raised); }
+.workshop-progress::-webkit-progress-value { background: var(--accent); }
+.workshop-progress::-moz-progress-bar { background: var(--accent); }
+
+@media (max-width: 760px) {
+  .workshop-grid, .workshop-trainer { grid-template-columns: minmax(0, 1fr); }
+  .workshop-catalog-list { max-height: 282px; }
+  .workshop-reference { padding: 16px; }
+  .workshop-repertoire-list li { display: grid; gap: 8px; }
+  .workshop-results-table th, .workshop-results-table td { padding: 9px 8px; }
+}
+
+@media (max-width: 410px) {
+  .workshop-repertoire > .panel-heading { flex-wrap: wrap; }
+  .workshop-results-table { font-size: .79rem; }
+}
