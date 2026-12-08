@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react'
-import { ChevronLeft, ChevronRight, Clock3, Crosshair, Play, RotateCcw, Square, Target, Volume2, VolumeX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock3, Crosshair, MessageSquare, Play, RotateCcw, Square, Target, Volume2, VolumeX } from 'lucide-react'
 import { scoreLabel } from '../engine/uci'
 import { isCoachVoiceSupported, speakCoachText, stopCoachVoice } from '../lib/coachVoice'
-import { formatReviewedMove, winPercent, type ReviewedPly } from '../lib/review'
+import { MISTAKE_TAGS, type MistakeTag } from '../lib/mistakeTags'
+import { correctionKinds, formatReviewedMove, winPercent, type ReviewedPly } from '../lib/review'
 import { formatReviewDuration, type ReviewMoveClock } from '../lib/reviewClocks'
 import { reviewFeedback } from '../lib/reviewFeedback'
 import { PieceArt } from './Board'
@@ -11,7 +12,7 @@ import { MoveGradeBadge } from './MoveGradeBadge'
 
 const percent = (value: number) => `${Math.round(value)}%`
 
-export function MoveComparison({ move, view, progress, clock, opponentReply, voiceEnabled = false, onToggleVoice, animating = false, onBefore, onPlayed, onBest, onAnimateFollowUp, onRetry, onTrain, onPreviousMoment, onNextMoment }: {
+export function MoveComparison({ move, view, progress, clock, opponentReply, voiceEnabled = false, onToggleVoice, animating = false, mistakeTag, onToggleMistakeTag, onAskCoach, onBefore, onPlayed, onBest, onAnimateFollowUp, onRetry, onTrain, onPreviousMoment, onNextMoment }: {
   move: ReviewedPly
   view: 'before' | 'played' | 'engine'
   progress: string
@@ -20,6 +21,9 @@ export function MoveComparison({ move, view, progress, clock, opponentReply, voi
   voiceEnabled?: boolean
   onToggleVoice?: () => void
   animating?: boolean
+  mistakeTag?: MistakeTag
+  onToggleMistakeTag?: (tag: MistakeTag) => void
+  onAskCoach?: () => void
   onBefore: () => void
   onPlayed: () => void
   onBest: () => void
@@ -115,7 +119,27 @@ export function MoveComparison({ move, view, progress, clock, opponentReply, voi
         <button className="button quiet" type="button" aria-pressed={view === 'before'} onClick={onBefore}><RotateCcw size={14} /> Before move</button>
         {onRetry && <button className="button secondary review-retry-current" type="button" onClick={onRetry}><Crosshair size={14} /> Retry this move</button>}
         {onTrain && <button className="button primary" type="button" onClick={onTrain}><Target size={14} /> Train this mistake</button>}
+        {onAskCoach && <button className="button quiet" type="button" onClick={onAskCoach}><MessageSquare size={14} /> Ask Coach</button>}
       </div>
+
+      {onToggleMistakeTag && (move.kind === 'Inaccuracy' || correctionKinds.includes(move.kind)) && (
+        <div className="mistake-tag-strip" role="group" aria-label="Tag why this mistake happened">
+          <small>Why did this happen? (tracked in Stats)</small>
+          <div className="mistake-tag-pills">
+            {MISTAKE_TAGS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className="mistake-tag-pill"
+                aria-pressed={mistakeTag === tag}
+                onClick={() => onToggleMistakeTag(tag)}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {feedback?.line && <div className="review-best-line">
         <div><small>Stockfish continuation</small><strong title={feedback.line}>{feedback.line}</strong></div>

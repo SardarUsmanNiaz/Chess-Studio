@@ -53,5 +53,5 @@ export function reviewFeedback(move: ReviewedPly, opponentReplyUci?: string) {
     return color === 'w' ? `${number}. ${san}` : index === 0 ? `${number}… ${san}` : san
   }).join(' ')
 
-  return { played, best, better, line, explanation, motif }
+  return { played, best, better, line, explanation, motif, arrows: insight.arrows ?? [] }
 }

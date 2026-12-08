@@ -1,6 +1,7 @@
 import type { Color, PieceSymbol, Square } from 'chess.js'
 import { openPosition, type ChessPosition } from './chess960'
 import { pieceNames } from './position'
+import { analyzePositionalChange, type CoachArrow, type PositionalMotif } from './positionalCoach'
 import type { ReviewedPly } from './review'
 
 export type TacticalMotif =
@@ -22,6 +23,7 @@ export type TacticalMotif =
   | 'King safety'
   | 'Exposed king'
   | 'Development'
+  | PositionalMotif
 
 const pieceValue: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
 const files = 'abcdefgh'
@@ -365,20 +367,24 @@ export function detectPvMaterialGain(beforeFen: string, pv: readonly string[], c
   }
 }
 
-function describeOpponentRefutation(afterFen: string, opponentReplyUci: string, bestAltSan: string | undefined, chess960 = false): { motif: TacticalMotif; detail: string } | undefined {
+function describeOpponentRefutation(afterFen: string, opponentReplyUci: string, bestAltSan: string | undefined, chess960 = false): { motif: TacticalMotif; detail: string; arrows?: CoachArrow[] } | undefined {
   try {
     const replySan = bestMoveSan(afterFen, opponentReplyUci, chess960)
     const afterBoard = openPosition(afterFen, chess960)
     const reply = afterBoard.move(opponentReplyUci)
     const betterTail = bestAltSan ? ` Playing ${bestAltSan} instead prevents this.` : ''
     if (afterBoard.isCheckmate()) {
-      return { motif: 'Mate threat', detail: `Allows checkmate with ${replySan}.${betterTail}` }
+      return { motif: 'Mate threat', detail: `Allows checkmate with ${replySan}.${betterTail}`, arrows: [{ startSquare: reply.from, endSquare: reply.to, color: '#fa412d' }] }
     }
     const oppFork = detectFork(afterFen, opponentReplyUci, chess960)
     if (oppFork) {
       return {
         motif: 'Fork',
         detail: `Allows ${replySan}, forking your ${pieceNames[oppFork.targets[0].piece]} on ${oppFork.targets[0].square} and ${pieceNames[oppFork.targets[1].piece]} on ${oppFork.targets[1].square}.${betterTail}`,
+        arrows: [
+          { startSquare: oppFork.square, endSquare: oppFork.targets[0].square, color: '#f59e0b' },
+          { startSquare: oppFork.square, endSquare: oppFork.targets[1].square, color: '#f59e0b' },
+        ],
       }
     }
     const oppSkewer = detectSkewer(afterFen, opponentReplyUci, chess960)
@@ -386,6 +392,10 @@ function describeOpponentRefutation(afterFen: string, opponentReplyUci: string, 
       return {
         motif: 'Skewer',
         detail: `Walks into ${replySan}, skewering your ${pieceNames[oppSkewer.front]} on ${oppSkewer.frontSquare} to the ${pieceNames[oppSkewer.behind]} behind it.${betterTail}`,
+        arrows: [
+          { startSquare: reply.to, endSquare: oppSkewer.frontSquare, color: '#f59e0b' },
+          { startSquare: oppSkewer.frontSquare, endSquare: oppSkewer.behindSquare, color: '#fa412d' },
+        ],
       }
     }
     const oppDiscovered = detectDiscoveredAttack(afterFen, opponentReplyUci, chess960)
@@ -393,19 +403,21 @@ function describeOpponentRefutation(afterFen: string, opponentReplyUci: string, 
       return {
         motif: 'Discovered attack',
         detail: `Allows ${replySan}, unleashing a discovered ${oppDiscovered.isCheck ? 'check' : `attack on your ${pieceNames[oppDiscovered.target]}`}.${betterTail}`,
+        arrows: [{ startSquare: reply.from, endSquare: oppDiscovered.targetSquare, color: '#f59e0b' }],
       }
     }
     if (reply.captured && pieceValue[reply.captured] >= 3) {
       return {
         motif: 'Hanging piece',
         detail: `Drops the ${pieceNames[reply.captured]} on ${reply.to} to ${replySan}.${betterTail}`,
+        arrows: [{ startSquare: reply.from, endSquare: reply.to, color: '#fa412d' }],
       }
     }
   } catch { /* ignore */ }
   return undefined
 }
 
-export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: string): { motif?: TacticalMotif; detail?: string } {
+export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: string): { motif?: TacticalMotif; detail?: string; arrows?: CoachArrow[] } {
   const { beforeFen, afterFen, playedMove, best, color, kind, chess960 } = move
   const bestUci = best[0]
   const bestSan = bestUci ? bestMoveSan(beforeFen, bestUci, chess960) : undefined
@@ -414,7 +426,16 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
   if (!isError) {
     if (kind === 'Brilliant') {
       const fork = detectFork(beforeFen, playedMove, chess960)
-      if (fork) return { motif: 'Fork', detail: `Sacrifices material to set up a devastating ${pieceNames[fork.attacker]} fork on ${fork.square}.` }
+      if (fork) {
+        return {
+          motif: 'Fork',
+          detail: `Sacrifices material to set up a devastating ${pieceNames[fork.attacker]} fork on ${fork.square}.`,
+          arrows: [
+            { startSquare: fork.square, endSquare: fork.targets[0].square, color: '#26c2a3' },
+            { startSquare: fork.square, endSquare: fork.targets[1].square, color: '#26c2a3' },
+          ],
+        }
+      }
       return { motif: 'Sacrifice', detail: 'A calculated sacrifice — Stockfish confirms the initiative and tactical compensation outweigh the material.' }
     }
     const discovered = detectDiscoveredAttack(beforeFen, playedMove, chess960)
@@ -424,6 +445,7 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
         detail: discovered.isCheck
           ? `Unleashes a powerful discovered check from the ${pieceNames[discovered.slider]}.`
           : `Unleashes a discovered attack on the ${pieceNames[discovered.target]} on ${discovered.targetSquare}.`,
+        arrows: [{ startSquare: playedMove.slice(0, 2), endSquare: discovered.targetSquare, color: '#52b1e6' }],
       }
     }
     const fork = detectFork(beforeFen, playedMove, chess960)
@@ -431,6 +453,10 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
       return {
         motif: 'Fork',
         detail: `Forks the ${pieceNames[fork.targets[0].piece]} on ${fork.targets[0].square} and the ${pieceNames[fork.targets[1].piece]} on ${fork.targets[1].square}.`,
+        arrows: [
+          { startSquare: fork.square, endSquare: fork.targets[0].square, color: '#81b64c' },
+          { startSquare: fork.square, endSquare: fork.targets[1].square, color: '#81b64c' },
+        ],
       }
     }
     const skewer = detectSkewer(beforeFen, playedMove, chess960)
@@ -438,11 +464,19 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
       return {
         motif: 'Skewer',
         detail: `Skewers the ${pieceNames[skewer.front]} on ${skewer.frontSquare} to win the ${pieceNames[skewer.behind]} on ${skewer.behindSquare}.`,
+        arrows: [
+          { startSquare: playedMove.slice(2, 4), endSquare: skewer.frontSquare, color: '#81b64c' },
+          { startSquare: skewer.frontSquare, endSquare: skewer.behindSquare, color: '#52b1e6' },
+        ],
       }
     }
     const pin = detectPin(beforeFen, playedMove, chess960)
     if (pin) {
-      return { motif: 'Pin', detail: `Pins the ${pieceNames[pin.pinned]} on ${pin.pinnedSquare} to the ${pieceNames[pin.behind]}.` }
+      return {
+        motif: 'Pin',
+        detail: `Pins the ${pieceNames[pin.pinned]} on ${pin.pinnedSquare} to the ${pieceNames[pin.behind]}.`,
+        arrows: [{ startSquare: playedMove.slice(2, 4), endSquare: pin.pinnedSquare, color: '#52b1e6' }],
+      }
     }
     if (detectRookOnSeventh(beforeFen, playedMove, chess960)) {
       return { motif: 'Rook on the 7th', detail: 'Invades the 7th rank, putting relentless pressure on the enemy king and pawns.' }
@@ -461,6 +495,8 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
     if (move.played.includes('=')) {
       return { motif: 'Promotion', detail: 'Promotes the pawn to secure a decisive material edge.' }
     }
+    const positional = analyzePositionalChange(move)
+    if (positional) return positional
     return {}
   }
 
@@ -482,6 +518,7 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
       return {
         motif: 'Discovered attack',
         detail: `Misses a discovered ${missedDiscovered.isCheck ? 'check' : 'attack'} with ${bestSan}.`,
+        arrows: [{ startSquare: bestUci.slice(0, 2), endSquare: missedDiscovered.targetSquare, color: '#81b64c' }],
       }
     }
     const missedFork = detectFork(beforeFen, bestUci, chess960)
@@ -489,6 +526,10 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
       return {
         motif: 'Fork',
         detail: `Misses a ${pieceNames[missedFork.attacker]} fork with ${bestSan} attacking the ${pieceNames[missedFork.targets[0].piece]} and ${pieceNames[missedFork.targets[1].piece]}.`,
+        arrows: [
+          { startSquare: missedFork.square, endSquare: missedFork.targets[0].square, color: '#81b64c' },
+          { startSquare: missedFork.square, endSquare: missedFork.targets[1].square, color: '#81b64c' },
+        ],
       }
     }
     const missedSkewer = detectSkewer(beforeFen, bestUci, chess960)
@@ -496,6 +537,7 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
       return {
         motif: 'Skewer',
         detail: `Misses a skewer with ${bestSan}, attacking the ${pieceNames[missedSkewer.front]} in front of the ${pieceNames[missedSkewer.behind]}.`,
+        arrows: [{ startSquare: bestUci.slice(2, 4), endSquare: missedSkewer.behindSquare, color: '#81b64c' }],
       }
     }
     const missedPin = detectPin(beforeFen, bestUci, chess960)
@@ -503,6 +545,7 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
       return {
         motif: 'Pin',
         detail: `${bestSan} pins the ${pieceNames[missedPin.pinned]} on ${missedPin.pinnedSquare} to the ${pieceNames[missedPin.behind]}.`,
+        arrows: [{ startSquare: bestUci.slice(2, 4), endSquare: missedPin.pinnedSquare, color: '#81b64c' }],
       }
     }
     if (pvInfo.promotes) {
@@ -535,6 +578,10 @@ export function describeCoachInsight(move: ReviewedPly, opponentReplyUci?: strin
   } else if (hung) {
     return { motif: 'Hanging piece', detail: `Leaves the ${pieceNames[hung.piece]} on ${hung.square} undefended.` }
   }
+
+  // Rich positional coaching fallback for non-tactical errors
+  const positional = analyzePositionalChange(move)
+  if (positional) return positional
 
   return {}
 }

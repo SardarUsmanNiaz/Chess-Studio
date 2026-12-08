@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Activity } from 'lucide-react'
 import { Area, AreaChart, ReferenceDot, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts'
 import { scoreLabel } from '../engine/uci'
+import { analyzeGameCharacter } from '../lib/gameCharacter'
 import { formatReviewedMove, isReviewMoment, winPercent, type MoveKind, type ReviewReport } from '../lib/review'
 
 type PlotPoint = { ply: number; chance: number; evaluation: string; label: string; kind?: MoveKind }
@@ -14,6 +15,8 @@ export function ReviewGraph({ report, selected, onSelect }: { report: ReviewRepo
       label: formatReviewedMove(move), kind: move.kind,
     })),
   ], [report])
+  const character = useMemo(() => analyzeGameCharacter(report), [report])
+  const sharpSet = useMemo(() => new Set(character.sharpPlies), [character.sharpPlies])
   const point = points[selected] ?? points[0]
   return (
     <section className="panel review-graph" aria-labelledby="review-graph-title">
@@ -35,7 +38,7 @@ export function ReviewGraph({ report, selected, onSelect }: { report: ReviewRepo
           <ReferenceLine x={point.ply} stroke="var(--accent)" opacity={0.38} />
           <Area type="linear" dataKey="chance" baseValue={0} stroke="var(--accent)" strokeWidth={2.2} fill="var(--accent)" fillOpacity={0.18} isAnimationActive={false} />
           {points.filter(({ ply, kind }) => ply !== selected && kind && isReviewMoment(kind)).map(({ ply, chance, kind }) => (
-            <ReferenceDot key={ply} x={ply} y={chance} r={3.5} fill={`var(--grade-${kind!.toLowerCase()})`} stroke="var(--inset)" strokeWidth={1.5} />
+            <ReferenceDot key={ply} x={ply} y={chance} r={sharpSet.has(ply) ? 4.5 : 3.5} fill={`var(--grade-${kind!.toLowerCase()})`} stroke={sharpSet.has(ply) ? '#ffffff' : 'var(--inset)'} strokeWidth={1.5} />
           ))}
           <ReferenceDot x={point.ply} y={point.chance} r={5} fill={point.kind ? `var(--grade-${point.kind.toLowerCase()})` : 'var(--accent)'} stroke="var(--inset)" strokeWidth={2} />
           <Tooltip

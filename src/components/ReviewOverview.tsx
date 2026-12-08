@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { Color } from 'chess.js'
 import { ArrowUpRight, ChevronDown, Crosshair, Play, Target } from 'lucide-react'
+import { analyzeGameCharacter } from '../lib/gameCharacter'
 import { formatReviewedMove, moveKinds, type ReviewReport } from '../lib/review'
 import { colorName } from '../lib/reviewFeedback'
 import { reviewPhaseAccuracy, type ReviewMoment } from '../lib/reviewOverview'
@@ -66,6 +67,7 @@ export function ReviewOverview({ report, players, myColor, chessComAccuracy, tur
   onTrain?: () => void
 }) {
   const phases = useMemo(() => reviewPhaseAccuracy(report.plies), [report.plies])
+  const character = useMemo(() => analyzeGameCharacter(report), [report])
   const counts = useMemo(() => {
     const totals = moveKinds.map((kind) => ({ kind, w: 0, b: 0 }))
     for (const move of report.plies) {
@@ -95,6 +97,19 @@ export function ReviewOverview({ report, players, myColor, chessComAccuracy, tur
 
       <ReviewAccuracy report={report} players={players} myColor={myColor} chessComAccuracy={chessComAccuracy} />
       {(report.scoringVersion ?? 0) < 2 && <p className="review-scoring-note">Review again to refresh the Stockfish scores.</p>}
+
+      {report.plies.length >= 6 && (
+        <div className="review-character-card" aria-label="Game character">
+          <div>
+            <strong>{character.archetype}</strong>
+            <p>{character.tagline}</p>
+          </div>
+          <div className="review-complexity-pill" title={`Average swing ${character.volatility}% win-chance per move`}>
+            <b>{character.complexity}</b>
+            <small>Complexity</small>
+          </div>
+        </div>
+      )}
 
       {!!phases.length && (
         <div className="review-phase-strip" aria-label="Phase performance summary">
