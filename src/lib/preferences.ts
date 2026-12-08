@@ -1,7 +1,14 @@
 import { playMoveSound, type MoveSoundContext } from './audio'
 
 export const boardThemes = {
-  club: 'Club green', slate: 'Slate blue', olive: 'Olive', walnut: 'Walnut', ink: 'Ink violet', clay: 'Fired clay',
+  club: 'Club green',
+  slate: 'Slate blue',
+  olive: 'Olive',
+  walnut: 'Walnut',
+  walnutTourney: 'Tournament Walnut',
+  midnightMarble: 'Midnight Marble',
+  ink: 'Ink violet',
+  clay: 'Fired clay',
 } as const
 
 export const coordinateLayouts = { inside: 'Inside squares', edge: 'On the frame', hidden: 'Hidden' } as const
@@ -45,4 +52,13 @@ export function setGlobalSoundVolume(volume: number) {
 
 export function moveSound(enabled: boolean, context: MoveSoundContext | boolean = false) {
   playMoveSound(enabled, context, currentVolume)
+  // Subtle mobile haptic feedback on captures or checks (silently ignored on desktop)
+  if (enabled && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    const intense = typeof context === 'boolean'
+      ? context
+      : Boolean(context.captured || context.san?.includes('x') || context.san?.includes('+') || context.san?.includes('#'))
+    if (intense) {
+      try { navigator.vibrate(14) } catch { /* ignore */ }
+    }
+  }
 }

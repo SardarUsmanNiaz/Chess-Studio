@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Color, PieceSymbol } from 'chess.js'
-import { Activity, ArrowDownUp, ArrowUpRight, Bot, ChessKnight, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleCheck, Clock3, Film, ImageDown, Layers3, ListChecks, Pause, Play, RotateCcw, Sparkles, Target } from 'lucide-react'
+import { Activity, ArrowDownUp, ArrowUpRight, Bot, ChessKnight, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleCheck, Clock3, Film, ImageDown, Layers3, ListChecks, MessageSquare, Pause, Play, RotateCcw, Sparkles, Target } from 'lucide-react'
 import type { ChessboardOptions } from 'react-chessboard'
 import { PieceArt, StudyBoard } from '../components/Board'
+import { CelebrationBurst } from '../components/CelebrationBurst'
+import { CoachChatDrawer } from '../components/CoachChatDrawer'
 import { EvalBar } from '../components/EnginePanel'
 import { MoveComparison } from '../components/MoveComparison'
 import { ReviewEndgames, useTablebaseReview } from '../components/EndgameTablebase'
@@ -16,24 +18,31 @@ import { scoreLabel, variationSan, type Score } from '../engine/uci'
 import { useStockfish } from '../engine/useStockfish'
 import { CHESS960_VARIANT, openPosition } from '../lib/chess960'
 import { exportGameReplayVideo } from '../lib/gameVideoExport'
+import { exportVerticalMomentClip } from '../lib/verticalClipExport'
+import { mistakeTagKey, type MistakeTag, type StoredMistakeTag } from '../lib/mistakeTags'
+import type { CoachArrow } from '../lib/positionalCoach'
 import { exportReviewShareCard } from '../lib/shareCardExport'
 import { findOpening } from '../lib/openings'
 import { collectPlayedMaterial } from '../lib/playTools'
 import { moveSound } from '../lib/preferences'
 import { compareReviewQuality, formatReviewedMove, matchesPracticeMove, reviewGame, type MoveKind, type ReviewedPly, type ReviewReport } from '../lib/review'
 import { collectReviewClocks } from '../lib/reviewClocks'
-import { colorName } from '../lib/reviewFeedback'
+import { colorName, reviewFeedback } from '../lib/reviewFeedback'
 import { buildReviewOverview, canRetryMove, canTrainMove, type ReviewMoment, type ReviewSide } from '../lib/reviewOverview'
 import { addMoves, continuation, createStudy, pathTo, type MoveInput, type Study, type StudyNode } from '../lib/study'
 import './review.css'
 
 type ReviewProps = {
+  gameId?: string
   study: Study
   myColor?: Color
   report?: ReviewReport
   chessComAccuracy?: Partial<Record<Color, number>>
   trainingLaunch?: { nodeId: string }
   sound: boolean
+  mistakeTags?: readonly StoredMistakeTag[]
+  onSaveMistakeTag?: (entry: StoredMistakeTag) => Promise<void>
+  onDeleteMistakeTag?: (id: string) => Promise<void>
   onComplete: (report: ReviewReport) => void | Promise<void>
   onTrainResult: (move: ReviewedPly, grade: 'again' | 'solved') => Promise<void>
   onOpenAnalysis: (study: Study, cursor?: string) => void
@@ -255,7 +264,7 @@ function RetryMistakes({ moves, onFinish }: { moves: ReviewedPly[]; onFinish: ()
   )
 }
 
-export function Review({ study, myColor, report, chessComAccuracy, trainingLaunch, sound, onComplete, onTrainResult, onOpenAnalysis, onFindSimilar, onPlayPosition }: ReviewProps) {
+export function Review({ gameId = 'review', study, myColor, report, chessComAccuracy, trainingLaunch, sound, mistakeTags = [], onSaveMistakeTag, onDeleteMistakeTag, onComplete, onTrainResult, onOpenAnalysis, onFindSimilar, onPlayPosition }: ReviewProps) {
   const nodes = useMemo(() => continuation(study, 'root'), [study])
   const endgameScan = useTablebaseReview(nodes, study.headers.Variant)
   const clocks = useMemo(() => collectReviewClocks(study), [study])
@@ -284,7 +293,11 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
   const [voiceEnabled, setVoiceEnabled] = useState(false)
   const [touring, setTouring] = useState(false)
   const [exportingVideo, setExportingVideo] = useState(false)
+  const [exportingClip, setExportingClip] = useState(false)
   const [exportingCard, setExportingCard] = useState(false)
+  const swipeStart = useRef<{ x: number; y: number } | undefined>(undefined)
+  const [coachOpen, setCoachOpen] = useState(false)
+  const [coachArrows, setCoachArrows] = useState<CoachArrow[]>([])
   const [flip, setFlip] = useState<boolean>()
   const [practice, setPractice] = useState<ReviewedPly[]>()
   const [guided, setGuided] = useState<{ key: string; moment: ReviewMoment }>()
@@ -311,8 +324,14 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
     catch { return undefined }
   }, [whatIf, whatIfReply, node.fen, node.chess960])
   const bestNext = !whatIf ? branch?.frames[branch.index + 1] : undefined
+  const activeFeedback = useMemo(() => {
+    if (!move) return undefined
+    try { return reviewFeedback(move, nextPly?.best[0]) } catch { return undefined }
+  }, [move, nextPly?.best])
+  const mistakeTagMap = useMemo(() => new Map(mistakeTags.map((t) => [t.id, t])), [mistakeTags])
   const boardArrows = useMemo<NonNullable<ChessboardOptions['arrows']>>(() => {
     const list: NonNullable<ChessboardOptions['arrows']> = []
+    if (coachArrows.length) list.push(...coachArrows)
     if (whatIf) {
       if (whatIfReply) list.push({ startSquare: whatIfReply.slice(0, 2), endSquare: whatIfReply.slice(2, 4), color: '#fa412d' })
       return list
@@ -326,12 +345,17 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
       list.push({ startSquare: move.best[0].slice(0, 2), endSquare: move.best[0].slice(2, 4), color: '#81b64c' })
       return list
     }
+    if (activeFeedback?.arrows?.length) {
+      list.push(...activeFeedback.arrows)
+    }
     if (move && ['Inaccuracy', 'Mistake', 'Miss', 'Blunder'].includes(move.kind)) {
       const punishment = nextPly?.best[0]
-      if (punishment) list.push({ startSquare: punishment.slice(0, 2), endSquare: punishment.slice(2, 4), color: '#fa412d' })
+      if (punishment && !list.some((a) => a.startSquare === punishment.slice(0, 2) && a.endSquare === punishment.slice(2, 4))) {
+        list.push({ startSquare: punishment.slice(0, 2), endSquare: punishment.slice(2, 4), color: '#fa412d' })
+      }
     }
     return list
-  }, [whatIf, whatIfReply, branch, bestNext, before, move, nextPly])
+  }, [coachArrows, whatIf, whatIfReply, branch, bestNext, before, move, nextPly, activeFeedback])
   const whatIfScore: Score | undefined = whatIf
     ? nodeChess.isCheckmate() ? { kind: 'mate', value: nodeChess.turn() === 'b' ? 0 : -0 }
       : nodeTerminal ? { kind: 'cp', value: 0 }
@@ -403,6 +427,7 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
     setBranch(undefined)
     setWhatIf(undefined)
     setAnimatingBranch(false)
+    setCoachArrows([])
     setSelection(index)
   }
 
@@ -597,6 +622,25 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
     }
   }
 
+  async function downloadVerticalClip() {
+    if (exportingClip || !review || !move) return
+    setExportingClip(true)
+    setError('')
+    try {
+      const blob = await exportVerticalMomentClip(study, review, move, { flipped })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `chess-studio-moment-9x16-${new Date().toLocaleDateString('sv-SE')}.webm`
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not export vertical clip.')
+    } finally {
+      setExportingClip(false)
+    }
+  }
+
   async function downloadShareCard() {
     if (exportingCard || !review) return
     setExportingCard(true)
@@ -642,7 +686,28 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
           {progress && <div className="panel review-progress" role="status"><span><Clock3 size={17} />{progress.done === 0 ? 'Analyzing the starting position…' : `Reviewed ${progress.done} of ${progress.total} moves`}</span><progress value={progress.done} max={progress.total} aria-label="Stockfish game review progress" /><span>{Math.round(100 * progress.done / progress.total)}%</span></div>}
           {error && <p className="form-error review-error" role="alert">{error}</p>}
           <div className="review-grid review-workbench">
-            <section className="review-board-column review-stage" aria-label="Game replay" ref={boardColumn}>
+            <section
+              className="review-board-column review-stage"
+              aria-label="Game replay"
+              ref={boardColumn}
+              onTouchStart={(event) => {
+                const t = event.touches[0]
+                if (t) swipeStart.current = { x: t.clientX, y: t.clientY }
+              }}
+              onTouchEnd={(event) => {
+                const start = swipeStart.current
+                swipeStart.current = undefined
+                const t = event.changedTouches[0]
+                if (!start || !t) return
+                const dx = t.clientX - start.x
+                const dy = t.clientY - start.y
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                  if (dx < 0 && currentPly < nodes.length - 1) inspect(currentPly + 1)
+                  else if (dx > 0 && currentPly > 0) inspect(currentPly - 1)
+                }
+              }}
+            >
+              {grade === 'Brilliant' && <CelebrationBurst triggerKey={`${currentPly}-brilliant`} label="!! BRILLIANT" />}
               <div className="review-board-top">
                 <ReviewSeat color={far} player={players[far]} mine={myColor === far} captures={material.captured[far]} lead={(far === 'w' ? 1 : -1) * material.balance} />
                 <button type="button" className="button quiet" onClick={() => setFlip(!flipped)} aria-label="Flip review board"><ArrowDownUp size={16} /> Flip</button>
@@ -701,11 +766,19 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
                     <Film size={15} /> {exportingVideo ? 'Rendering…' : 'Replay video'}
                   </button>
                 )}
+                {review && move && (
+                  <button type="button" className="button quiet" disabled={exportingClip} onClick={() => void downloadVerticalClip()}>
+                    <Film size={15} /> {exportingClip ? 'Rendering 9:16…' : '9:16 Clip'}
+                  </button>
+                )}
                 {review && (
                   <button type="button" className="button quiet" disabled={exportingCard} onClick={() => void downloadShareCard()}>
                     <ImageDown size={15} /> {exportingCard ? 'Saving…' : 'Share card (PNG)'}
                   </button>
                 )}
+                <button type="button" className="button quiet" aria-pressed={coachOpen} onClick={() => setCoachOpen((open) => !open)}>
+                  <MessageSquare size={15} /> Ask Coach
+                </button>
               </div>
             </section>
             <aside ref={inspectorPanel} tabIndex={-1} className="review-inspector" aria-label="Game review details">
@@ -728,11 +801,39 @@ export function Review({ study, myColor, report, chessComAccuracy, trainingLaunc
                   voiceEnabled={voiceEnabled}
                   onToggleVoice={() => setVoiceEnabled((current) => !current)}
                   animating={animatingBranch}
+                  mistakeTag={mistakeTagMap.get(mistakeTagKey(gameId, focusedMove.nodeId))?.tag}
+                  onToggleMistakeTag={onSaveMistakeTag && onDeleteMistakeTag ? (tag: MistakeTag) => {
+                    const id = mistakeTagKey(gameId, focusedMove.nodeId)
+                    const existing = mistakeTagMap.get(id)
+                    if (existing?.tag === tag) {
+                      void onDeleteMistakeTag(id).catch(() => {})
+                    } else {
+                      void onSaveMistakeTag({ id, gameId, nodeId: focusedMove.nodeId, tag, updatedAt: Date.now() }).catch(() => {})
+                    }
+                  } : undefined}
+                  onAskCoach={() => setCoachOpen(true)}
                   onBefore={() => { setBranch(undefined); setAnimatingBranch(false); setTouring(false); setBefore(true) }} onPlayed={() => { setBranch(undefined); setAnimatingBranch(false); setTouring(false); setBefore(false) }} onBest={() => { setTouring(false); showBest(false) }}
                   onAnimateFollowUp={toggleFollowUp}
                   onRetry={correctable ? () => { setTouring(false); jump(currentPly); setPractice([focusedMove]) } : undefined}
                   onTrain={focusedTraining ? () => { setTouring(false); startTraining(focusedTraining) } : undefined}
                   onPreviousMoment={previousMoment && (() => { setTouring(false); inspect(previousMoment.index) })} onNextMoment={nextMoment && (() => { setTouring(false); inspect(nextMoment.index) })} />}
+                {coachOpen && (
+                  <CoachChatDrawer
+                    context={{
+                      fen: node.fen,
+                      turn: node.fen.split(' ')[1] === 'b' ? 'Black' : 'White',
+                      playedSan: move?.played,
+                      bestSan: activeFeedback?.best?.san,
+                      grade: move?.kind,
+                      evaluation: score ? scoreLabel(score) : undefined,
+                      pvLine: activeFeedback?.line,
+                      motif: activeFeedback?.motif,
+                      coachExplanation: activeFeedback?.explanation,
+                    }}
+                    onArrows={setCoachArrows}
+                    onClose={() => { setCoachOpen(false); setCoachArrows([]) }}
+                  />
+                )}
                 <ReviewGraph report={review} selected={currentPly} onSelect={(idx) => { setTouring(false); inspect(idx) }} />
                 {mode === 'overview' ? clocks.size > 0 && <ReviewClockInsights moves={review.plies} clocks={clocks} side={side} onInspect={inspect} />
                 : <>

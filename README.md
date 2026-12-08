@@ -1,41 +1,46 @@
 # Chess Studio
 
-**Free, unlimited, local Stockfish 18 Game Review, Coach, Rated Puzzles, Opening Traps, Personality Bots, and Online Friend Matches — running 100% in your browser with zero paywalls and zero servers.**
+**Free, unlimited, local Stockfish 18 Game Review, Positional Coach, 6-Pillar Player DNA Scouting, 2,545 Real CC0 Puzzles, Maia Human-Style Bots, OpeningTree, Woodpecker Cycles, Guess the GM Move & Online Friend Matches — running 100% in your browser with zero paywalls and zero backend.**
 
-![Chess Studio](public/opera-game.jpg)
+![Chess Studio](public/og-image.png)
 
 ---
 
 ## Highlights
 
-### 1. Pro Game Review & Interactive Coach (100% Local Stockfish 18)
-- **Parallel Multi-Worker Review Pool**: Analyzes games across a lightweight single-threaded WASM Stockfish 18 pool with live streaming updates (a full 33-ply game reviews at depth 12 in ~1.4 seconds) and IndexedDB evaluation caching.
-- **Chess.com-Style Move Grading & Estimated Game Rating**: Grades every move (`!!` Brilliant, `!` Great, `★` Best, Excellent, Good, `?!` Inaccuracy, `?` Mistake, `×` Miss, `??` Blunder, Book) with circular board badges, accuracy bars, Phase Mastery, and per-game Elo estimates.
-- **Interactive “What-If” Review Board**: Drag or click pieces right on the Review board to test alternative lines — live Stockfish immediately evaluates your sideline, draws the opponent's refutation arrow, and offers a 1-click **Return to game** pill.
-- **Tactical Coach & Spoken Coach Voice**: Explains *why* a move wins or fails (forks, pins, skewers, discovered checks/attacks, back-rank mates, trapped pieces, rook on the 7th, passed pawns, hanging pieces, opponent refutations) with an optional browser-native **Coach Voice** narrator (`SpeechSynthesis`).
-- **2-Column Algebraic Scoresheet & Key Moments Auto-Tour**: Scan the whole game with colored grade pills, step automatically through turning points, retry mistakes interactively, or jump straight into **Practice vs. bot** from any reviewed position.
-- **Viral Exports**: Download a **1080×1260 PNG Review Share Card** or an animated **WebM Replay Video** directly from Review.
-- **Clock Insights**: Displays per-move time spent and time-trouble blunders for both Chess.com and Lichess imported games.
+### 1. Pro Game Review, Positional Coach & BYOK AI Chat (100% Local Stockfish 18)
+- **Parallel Multi-Worker Review Pool**: Analyzes games across a lightweight single-threaded WASM Stockfish 18 pool with live streaming updates and IndexedDB evaluation caching.
+- **Deep Tactical & Positional Coach + Visual Tactical Rays**: Explains *why* every move wins or fails — covering forks, pins, skewers, discovered attacks, back-rank mates, trapped pieces, hanging pieces, **weakened king shields, doubled/isolated pawns, bishop pairs, knight outposts, open files, development lag, and endgame king centralization** — drawing color-coded tactical/positional rays right on the board.
+- **Game Character & Complexity Archetype**: Classifies every game (*Immortal Masterpiece*, *Sharp Attacking Miniature*, *Wild Tactical Brawl*, *Rollercoaster Comeback*, *Positional Squeeze*, *Endgame Grind*, *Clean Technical Win*) with a 0–100 Complexity Index and sharpness spike markers on the eval graph.
+- **Psychological Mistake Tagging**: Tag mistakes (*Tunnel Vision*, *Hung Piece*, *Missed Tactic*, *Time Trouble*, *Opening Gap*, *Endgame Technique*) directly inside Review to track recurring psychological patterns in Stats.
+- **Ask Chess Coach (Offline + Optional BYOK AI)**: Built-in zero-key local Stockfish Coach plus optional Bring-Your-Own-Key chat for **Google Gemini**, **OpenAI**, or **Local Ollama** (stored only in your browser's `localStorage`) with interactive `[e4->f6]` board arrow rendering.
+- **Interactive “What-If” Review Board & Spoken Coach Voice**: Drag pieces right on the Review board for live Stockfish refutation arrows, swipe left/right on mobile, or enable browser-native Coach Voice narration.
+- **Viral Exports**: Download a **1080×1920 9:16 Vertical Key-Moment Video Clip** (Shorts/Reels/TikTok), a **1080×1260 PNG Review Share Card**, or a full **WebM Game Replay Video**.
 
-### 2. Play — Bots, Online Friends & Pass-and-Play
-- **9 Personality Bots & 3-Crown Ladder**: Play bots from 400 to 2400 Elo, uncapped Stockfish, and adaptive **Scout** — each with custom illustrated SVG avatars, opening books, contextual banter, 3-crown mastery tracking, and 3-move premove queues.
-- **Play a Friend Online (Zero-Backend Invite Link)**: Generate a 1-click `#friend=` invite link with custom time controls (`Untimed` to `15+10`), color selection, live synced clocks, match chat with quick emotes, draw/resign/rematch, and 1-click **Free Game Review** right after the game. Uses a 3-layer hybrid transport (`BroadcastChannel` for local tabs, direct **WebRTC P2P DataChannel**, and automatic HTTPS relay fallback).
-- **Pass & Play (2P)**: Local over-the-board play with live clocks, captured material HUD, and optional board auto-flip after each move.
-- **Chess960 Support**: Full Fischer Random play, review, library storage, and PGN export powered by `chessops`.
+### 2. The “25-Second Scouting Report” & Personal OpeningTree (Aimchess + OpeningTree Killer)
+- **1-Click Batch Scout**: Analyze up to 20 unreviewed games locally in one click to populate your full scouting report.
+- **6-Pillar Player DNA Radar Chart & PNG Export**: Scores your **Opening, Tactics, Conversion, Defense, Endgame, and Time Management** (0–100), highlights your superpower & focus area, and exports a shareable **1200×675 Player DNA Card (PNG)**.
+- **Thrown Leads, Tilt Detector & 10-Minute Daily Workout**: Surfaces blown `+3.0` wins with 1-click **Practice vs. Bot**, detects session tilt after 2+ consecutive losses, aggregates psychological mistake tags, and builds a targeted daily workout.
+- **Personal OpeningTree & Opponent Scout**: Interactive move-by-move W/D/L tree across your library with automatic **Leak Alerts** (`<= 40%` score) and 1-click **"Drill this leak"**, plus an **Opponent Scout** mode to map any Chess.com or Lichess player's repertoire.
 
-### 3. Puzzles & Tactical Training (840+ Offline Tactics)
-- **840 Stockfish-18-Verified Offline Puzzles**: Compact local pack spanning **600–2150 Elo** across 10 motifs (*Mate in 1*, *Mate in 2*, *Back Rank*, *Fork*, *Pin*, *Skewer*, *Discovered Attack*, *Deflection*, *Sacrifice*, *Endgame*), including **Rated Puzzles** (Elo progression & streaks), **Daily Puzzle** (playable directly on Home), and **Puzzle Rush** (`3 min`, `5 min`, `3-strike Survival`).
-- **Personal Mistake Training**: Spaced-repetition practice from your own reviewed blunders, **Tactics Sprint**, **Defensive Puzzles**, **Calculation**, **Board Vision**, and **15 Live Stockfish Endgame Drills**.
+### 3. 2,545 Real Human-Game CC0 Puzzles & Woodpecker Method Cycles
+- **2,500 Verified Lichess CC0 Human-Game Puzzles + 45 Hand-Crafted Classics**: Lazily code-split (~104 KB gzipped, zero initial load cost) spanning **500–2550 Elo** across **12 tactical motifs** and **62 opening families**.
+- **Animated Opponent Setup Blunder & Opening Filter**: Watch the opponent's blunder visibly slide onto the board before your turn, and filter rated tactics by both motif and opening family.
+- **Woodpecker Method Cycles**: Build custom fixed sets (`20 / 50 / 100 / 200` puzzles by Elo band and motif), track Cycle 1 → Cycle N speedup multipliers (`2.3× faster`) and accuracy progression in IndexedDB.
+- **Rated Puzzles, Daily Puzzle & Puzzle Rush**: Elo rating progression, streak tracking, live Home Daily Puzzle widget, `3m / 5m / Survival` Puzzle Rush, Spaced Practice, Tactics Sprint, Defense, Calculation, and 15 Live Stockfish Endgame Drills.
 
-### 4. Analysis Board, Opening Explorer & Opening Traps
-- **Deep Multi-PV Analysis**: Stockfish 18 Lite/Full with Win-Chance % badges, captured material HUD, opponent threat detection, **Square Control Heatmap**, board arrows/squares/notes, variation promote/delete controls, 7-piece Syzygy **Endgame Tablebase** lookup, and zero-backend **`#share=` Study Links**.
-- **Opening Explorer & 10 Interactive Opening Traps**: Offline ECO catalog + local library & Lichess Masters/Club explorer with W/D/L win-rate bars, spaced-repetition **Repertoire Recall**, and 10 interactive Coach-guided opening trap lessons (*Scholar's Mate Defense*, *Fried Liver*, *Légal's Mate*, *Noah's Ark*, *Englund*, *Stafford*, *Elephant*, *Blackburne Shilling*, *Lasker Underpromotion*, *Greek Gift*).
+### 4. Maia Human-Style Bots, Move Map & Play a Friend Online
+- **5 Maia Human-Style Bots (`Maia 1100` – `Maia 1900`) + 9 Personality Bots + Adaptive Scout**: Play realistic human-style moves calibrated by Elo (with optional IndexedDB ONNX weight caching) alongside 9 illustrated personality bots and uncapped Stockfish 18.
+- **Maia-vs-Stockfish 4-Quadrant Move Map**: Interactive scatter chart in Analysis plotting **Human Likelihood % vs. Engine Quality %** (*Natural & Best*, *Hidden Brilliancy*, *Human Trap / Blunder Magnet*, *Unlikely Mistake*) — click any move dot to play it.
+- **Play a Friend Online (Zero-Backend Invite Link)**: Share a `#friend=` URL for live multiplayer with synced clocks, match chat/emotes, draw/resign/rematch, and 1-click **Free Game Review** (BroadcastChannel + WebRTC P2P + automatic relay fallback).
+- **Pass & Play (2P) & Chess960**: Full local over-the-board play and Fischer Random support via `chessops`.
 
-### 5. Local-First Library, Watch, Stats & PWA
-- **Instant Quick-Review Funnel**: Paste any Lichess game URL, raw PGN, or FEN on Home or Review — or link your Chess.com / Lichess username for 1-click latest game sync.
-- **Live Tournament Broadcasts**: Follow live Lichess tournament rounds with clocks and open any board in Analysis.
-- **Deep Stats & Streaks**: 14-day activity heatmap, daily goals, accuracy trends, tactical blindspots, and portable JSON backup/restore.
-- **Installable Offline PWA**: Includes `manifest.webmanifest`, offline Service Worker (`public/sw.js`), procedural Web Audio piece sounds, 4 SVG piece sets (`Neo`, `Staunton`, `Classic`, `Studio`), and Dark/Light themes.
+### 5. Learn Academy Hub, Guess the GM, Memory Board, Blindfold, Voice & Multi-Chapter Studies
+- **Structured Learn Academy (`#learn`)**: Unified XP & Level system across 6 guided tracks with SVG completion rings.
+- **Guess the Grandmaster Move**: Step into 12 verified masterpieces (*Opera Game*, *Immortal*, *Evergreen*, *Game of the Century*, *Kasparov's Immortal*, *Reykjavik Game 6*, *Alekhine's Gun*, *Carlsen-Karjakin*, etc.) with streak scoring and GM Match %.
+- **Memory Board & Blindfold + Voice Move Play**: Memorize positions (`5s / 8s / 12s`) and reconstruct them from a piece palette; toggle **Blindfold Mode** and speak moves naturally (*"Knight f3"*, *"Castles kingside"*, *"Bishop takes c6"*) via Web Speech API.
+- **Lichess-Style Multi-Chapter Studies**: Create multi-chapter study books in Analysis with chapter management and multi-game PGN import/export.
+- **Installable Offline PWA & Luxury Boards**: Branded PNG PWA icons & OG card, 8 board themes (including textured *Tournament Walnut* & *Midnight Marble*), 4 SVG piece sets, procedural Web Audio + mobile haptics, and Dark/Light themes.
 
 ---
 
@@ -57,15 +62,16 @@ Open `http://127.0.0.1:5173/` in your browser. `npm run dev` automatically prepa
 | `npm run dev` | Start Vite dev server with COOP/COEP headers for Stockfish WASM |
 | `npm run build` | Type-check (`tsc --noEmit`) and create production bundle in `dist/` |
 | `npm run preview` | Preview the production build locally |
-| `npm test` | Run all Vitest unit suites (validates engine, review, importers, and all 840 puzzles) |
+| `npm test` | Run all Vitest unit suites (validates engine, review, coaches, Maia, GM games, and all 2,545 puzzles) |
 | `npm run test:e2e` | Run the full Playwright end-to-end suite in Chrome |
-| `node scripts/generate-puzzle-pack.mjs` | Regenerate and verify the Stockfish-18 offline puzzle pack (`src/data/puzzlePack.ts`) |
+| `node scripts/fetch-cc0-puzzles.mjs` | Refresh the verified 2,500-puzzle CC0 Lichess dataset (`src/data/cc0PuzzlePack.ts`) |
+| `node scripts/generate-brand-assets.mjs` | Regenerate `public/og-image.png`, `icon-192.png`, `icon-512.png`, and `apple-touch-icon.png` |
 
 ---
 
 ## Deploying
 
-Chess Studio is a static single-page PWA with zero backend infrastructure required. Pre-configured `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` headers are included for multi-threaded Stockfish 18 WASM:
+Chess Studio is a static single-page PWA with zero backend infrastructure required. Pre-configured `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` headers are included for Stockfish 18 WASM:
 
 - **Vercel**: Push to GitHub and import the repo — [vercel.json](vercel.json) configures COOP/COEP and immutable caching automatically.
 - **Cloudflare Pages / Netlify**: Build command `npm run build`, output directory `dist` — [public/_headers](public/_headers) configures COOP/COEP and caching automatically.
@@ -76,13 +82,14 @@ Chess Studio is a static single-page PWA with zero backend infrastructure requir
 
 - **Frontend**: React 19, TypeScript 5.9, Vite 7, Tailwind CSS v4, Lucide Icons, Recharts
 - **Chess & Engine**: [Stockfish 18 WASM](https://github.com/nmrugg/stockfish.js) (GPLv3), `chess.js`, `chessops` (Chess960), `react-chessboard`
-- **Storage**: Dexie (IndexedDB) — 100% local-first workspace with portable JSON backup/restore
-- **Testing**: Vitest (33 suites / 135 tests) & Playwright (20 specs / 53 E2E tests)
+- **Storage**: Dexie (IndexedDB v6) — 100% local-first workspace with portable JSON backup/restore
+- **Testing**: Vitest (42 suites / 149 tests) & Playwright (21 specs / 56 E2E tests)
 
 ---
 
 ## Licenses & Credits
 
 - Bundled engine provided by [Stockfish.js](https://github.com/nmrugg/stockfish.js) under **GPLv3**.
+- Curated human-game tactical puzzles sourced from the [Lichess Open Puzzle Database](https://database.lichess.org/#puzzles) under **CC0 1.0 Public Domain**.
 - Chess960 move generation uses [chessops](https://github.com/niklasf/chessops) under **GPL-3.0-or-later**.
 - Optional online integrations (when connected): [Lichess API & Broadcasts](https://lichess.org/api), [Lichess Syzygy Tablebase](https://tablebase.lichess.ovh/), [Chess.com Published-Data API](https://www.chess.com/news/view/published-data-api).
