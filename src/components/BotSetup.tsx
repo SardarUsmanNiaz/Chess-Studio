@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { DEFAULT_POSITION } from 'chess.js'
-import { Check, Clock3, Crown, Shuffle, Trophy } from 'lucide-react'
+import { Brain, Check, Clock3, Crown, Shuffle, Trophy } from 'lucide-react'
 import { TIME_CONTROLS, type BotMatch, type BotMatchSetup, type BotName, type BotRecord, type Opponent, type TimeControl } from '../lib/botMatch'
 import { BOT_PERSONALITIES, pickBotBanter, type CrownLevel } from '../lib/botPersonalities'
 import { BOT_ROSTER, MAIA_BOTS } from '../lib/bots'
@@ -78,7 +78,7 @@ export function BotSetup({ match, analysisFen, analysisChess960 = false, launchP
         <fieldset className="bot-fieldset" aria-describedby="bot-rating-caption">
           <legend className="sr-only">Computer opponents</legend>
           <div className="bot-roster">
-            {bots.map((option) => {
+            {[...BOT_ROSTER, scout].map((option) => {
               const record = records[option.name]
               const crownCount = crowns?.[option.name] ?? 0
               return (
@@ -88,15 +88,44 @@ export function BotSetup({ match, analysisFen, analysisChess960 = false, launchP
                     checked={option.name === bot.name} onChange={() => setSelected(option.name)} />
                   <span className="bot-selected-mark" aria-hidden="true"><Check size={12} strokeWidth={2.6} /></span>
                   {record?.unassistedWin && <span className="bot-record-trophy" title="Unassisted win"><Trophy size={13} aria-hidden="true" /></span>}
-                  <BotEmblem bot={option} />
+                  <BotEmblem bot={option} size={option.name === 'Scout' ? 32 : 34} />
                   <strong>{option.name}</strong>
                   <span className="bot-rating">{option.name === 'Scout' ? `Adaptive · Est. ${option.rating}` : option.rating ?? 'Uncapped'}</span>
                   <span className="bot-crowns" aria-hidden="true" title={`${crownCount} of 3 crowns earned`}>
-                    {[1, 2, 3].map((n) => <Crown key={n} size={11} className={n <= crownCount ? 'is-earned' : ''} />)}
+                    {[1, 2, 3].map((n) => <Crown key={n} size={10} className={n <= crownCount ? 'is-earned' : ''} />)}
                   </span>
                   {record && <small className="bot-record" id={`bot-record-${option.name}`}>
                     <span aria-hidden="true">{record.wins}W {record.draws}D {record.losses}L</span>
                     <span className="sr-only">{record.wins} {record.wins === 1 ? 'win' : 'wins'}, {record.draws} {record.draws === 1 ? 'draw' : 'draws'}, {record.losses} {record.losses === 1 ? 'loss' : 'losses'}{record.unassistedWin ? ', unassisted win earned' : ''}</span>
+                  </small>}
+                </label>
+              )
+            })}
+          </div>
+
+          <div className="bot-maia-header">
+            <span><Brain size={13} aria-hidden="true" /> Maia Neural · Human-Like AI</span>
+            <small>Realistic human plans &amp; mistakes</small>
+          </div>
+          <div className="bot-roster bot-roster-maia">
+            {MAIA_BOTS.map((option) => {
+              const record = records[option.name]
+              const crownCount = crowns?.[option.name] ?? 0
+              return (
+                <label key={option.name} className="bot-card bot-card-maia">
+                  <input type="radio" name="computer-bot" aria-label={`${option.name} ${option.rating}`}
+                    aria-describedby={record ? `bot-record-${option.name}` : undefined}
+                    checked={option.name === bot.name} onChange={() => setSelected(option.name)} />
+                  <span className="bot-selected-mark" aria-hidden="true"><Check size={12} strokeWidth={2.6} /></span>
+                  {record?.unassistedWin && <span className="bot-record-trophy" title="Unassisted win"><Trophy size={13} aria-hidden="true" /></span>}
+                  <BotEmblem bot={option} size={32} />
+                  <strong>{option.name.replace('Maia ', '')}</strong>
+                  <span className="bot-rating">Maia</span>
+                  <span className="bot-crowns" aria-hidden="true" title={`${crownCount} of 3 crowns earned`}>
+                    {[1, 2, 3].map((n) => <Crown key={n} size={10} className={n <= crownCount ? 'is-earned' : ''} />)}
+                  </span>
+                  {record && <small className="bot-record" id={`bot-record-${option.name}`}>
+                    <span aria-hidden="true">{record.wins}W {record.draws}D {record.losses}L</span>
                   </small>}
                 </label>
               )

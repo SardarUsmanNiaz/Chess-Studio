@@ -123,7 +123,7 @@ export function Learn({
       subtitle: 'Play inside 12 legendary masterpieces by Morphy, Fischer, Kasparov, Tal, and Carlsen.',
       badge: `${GM_MASTERPIECES.length} iconic games`,
       progressPct: Math.min(100, totalActiveDays * 10),
-      progressLabel: 'Interactive GM move match',
+      progressLabel: '12 classic games',
       xpEarned: totalActiveDays * 35,
       icon: Crown,
       tint: 'gold',
@@ -162,6 +162,7 @@ export function Learn({
   const level = Math.floor(totalXp / 500) + 1
   const nextLevelXp = level * 500
   const levelPct = Math.round(((totalXp % 500) / 500) * 100)
+  const recommendedId = tracks.find((t) => t.progressPct < 100)?.id ?? tracks[0].id
 
   return (
     <main className="workspace feature-workspace learn-workspace">
@@ -196,12 +197,16 @@ export function Learn({
       <div className="learn-tracks-grid">
         {tracks.map((track) => {
           const Icon = track.icon
+          const isRecommended = track.id === recommendedId
           return (
-            <article key={track.id} className="panel learn-track-card">
+            <article key={track.id} className="panel learn-track-card" data-recommended={isRecommended || undefined}>
               <div className="learn-track-top">
                 <span className="learn-track-icon" data-tint={track.tint}><Icon size={20} /></span>
                 <div className="learn-track-meta">
-                  <span className="studio-badge">{track.badge}</span>
+                  <div className="learn-track-badges">
+                    <span className="studio-badge">{track.badge}</span>
+                    {isRecommended && <span className="learn-recommended-pill">Recommended next</span>}
+                  </div>
                   <h3>{track.title}</h3>
                 </div>
                 <ProgressRing pct={track.progressPct} />
@@ -209,7 +214,7 @@ export function Learn({
               <p className="learn-track-desc">{track.subtitle}</p>
               <div className="learn-track-foot">
                 <small>{track.progressLabel}</small>
-                <button type="button" className="button primary" onClick={track.onLaunch}>
+                <button type="button" className={`button ${isRecommended ? 'primary' : 'secondary'}`} onClick={track.onLaunch}>
                   {track.actionLabel} <ArrowRight size={15} />
                 </button>
               </div>

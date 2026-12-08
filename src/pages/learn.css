@@ -78,6 +78,36 @@
   display: grid;
   gap: 12px;
   align-content: space-between;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.learn-track-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.learn-track-card[data-recommended='true'] {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--border));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface));
+}
+
+.learn-track-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.learn-recommended-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 20%, var(--inset));
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  color: var(--accent);
+  font-size: .68rem;
+  font-weight: 780;
+  text-transform: uppercase;
+  letter-spacing: .04em;
 }
 
 .learn-track-top {
@@ -126,9 +156,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
 }
 
@@ -136,6 +166,16 @@
   color: var(--muted);
   font-size: .78rem;
   font-weight: 660;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.learn-track-foot .button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding-inline: 13px;
+  font-size: .82rem;
 }
 
 .learn-ring {

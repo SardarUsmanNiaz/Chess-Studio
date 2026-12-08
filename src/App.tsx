@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Color } from 'chess.js'
-import { Activity, BookOpen, ChartNoAxesColumnIncreasing, ChessKnight, Crosshair, Ellipsis, Gamepad2, GraduationCap, House, Keyboard, LibraryBig, LockKeyhole, Moon, Radio, ScanLine, Settings2, Sun } from 'lucide-react'
+import { Activity, BookOpen, ChartNoAxesColumnIncreasing, ChessKnight, Crosshair, Ellipsis, Gamepad2, GraduationCap, House, Keyboard, LibraryBig, LockKeyhole, Moon, Radio, ScanLine, Search, Settings2, Sun } from 'lucide-react'
 import { BoardDisplayContext } from './components/Board'
+import { COMMAND_ICONS, CommandPalette, type CommandItem } from './components/CommandPalette'
 import { PreferencesDialog } from './components/PreferencesDialog'
 import { QuickReviewBar } from './components/QuickReviewBar'
 import { Shortcuts } from './components/Shortcuts'
@@ -70,7 +71,7 @@ export function App() {
   const [page, setPage] = useState(readPage)
   const [data, setData] = useState(emptyData)
   const [error, setError] = useState('')
-  const [dialog, setDialog] = useState<'settings' | 'shortcuts'>()
+  const [dialog, setDialog] = useState<'settings' | 'shortcuts' | 'command'>()
   const [storage, setStorage] = useState('Opening workspace')
   const [launch, setLaunch] = useState<AnalysisLaunch>()
   const [position, setPosition] = useState<{ study: Study; cursor: string; gameId?: string }>(() => ({ study: createStudy(), cursor: 'root' }))
@@ -169,6 +170,17 @@ export function App() {
     if (autoReviewChoice === preferences.autoReview) setAutoReviewChoice(undefined)
   }, [autoReviewChoice, preferences.autoReview])
 
+  useEffect(() => {
+    function onGlobalKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setDialog((current) => current === 'command' ? undefined : 'command')
+      }
+    }
+    window.addEventListener('keydown', onGlobalKey)
+    return () => window.removeEventListener('keydown', onGlobalKey)
+  }, [])
+
   const nextJob = autoReview ? data.jobs.find((job) => job.status === 'queued' && data.games.some((game) => game.id === job.gameId)) : undefined
   const nextGame = data.games.find((game) => game.id === nextJob?.gameId)
   const reviewing = page === 'review'
@@ -199,6 +211,32 @@ export function App() {
     if (readPage() !== next) window.location.hash = next
     window.scrollTo(0, 0)
   }, [])
+
+  const openPuzzleMode = useCallback((mode: PuzzleMode, daily?: boolean) => {
+    setPuzzleLaunch((prev) => ({ mode, daily, nonce: (prev?.nonce ?? 0) + 1 }))
+    go('puzzles')
+  }, [go])
+
+  const commandItems = useMemo<CommandItem[]>(() => [
+    { id: 'home', label: 'Home Dashboard', description: 'Daily puzzle, streaks, quick review & recent games', category: 'Workspace', keywords: 'dashboard daily streak', icon: COMMAND_ICONS.House, run: () => go('home') },
+    { id: 'play-bots', label: 'Play Bots & Maia Neural AI', description: '9 personality bots + 5 Maia human-style bots (1100–1900)', category: 'Play', keywords: 'bot maia neural stockfish scout play', icon: COMMAND_ICONS.Gamepad2, run: () => go('play') },
+    { id: 'play-friend', label: 'Play a Friend Online', description: 'Create a shareable live invite link with clocks & free review', category: 'Play', keywords: 'multiplayer invite link webrtc friend', icon: COMMAND_ICONS.Link2, run: () => go('play') },
+    { id: 'analysis', label: 'Analysis Board & Move Map', description: 'Stockfish 18, Maia Move Map, Blindfold, Voice & Multi-Chapter Studies', category: 'Analysis & Review', keywords: 'engine stockfish blindfold voice chapters studies move map', icon: COMMAND_ICONS.ScanLine, run: () => go('analysis') },
+    { id: 'review', label: 'Game Review & AI Coach', description: 'Positional coach, tactical rays, Ask Coach chat & 9:16 video clips', category: 'Analysis & Review', keywords: 'coach review accuracy blunder brilliant clip', icon: COMMAND_ICONS.ChartNoAxesColumnIncreasing, run: () => go('review') },
+    { id: 'rated', label: 'Rated Puzzles (2,545 Real CC0)', description: 'Filter by 12 motifs & 62 opening families with Elo progression', category: 'Training', keywords: 'tactics puzzles elo opening filter', icon: COMMAND_ICONS.Crosshair, run: () => openPuzzleMode('rated') },
+    { id: 'woodpecker', label: 'Woodpecker Method Cycles', description: 'Repeat fixed tactical packs across faster cycles for instant recognition', category: 'Training', keywords: 'woodpecker cycle speed tactics', icon: COMMAND_ICONS.Layers, run: () => openPuzzleMode('woodpecker') },
+    { id: 'rush', label: 'Puzzle Rush (3m / 5m / Survival)', description: 'Escalating multi-move tactics with 3 strikes', category: 'Training', keywords: 'rush blitz survival', icon: COMMAND_ICONS.Flame, run: () => openPuzzleMode('rush') },
+    { id: 'guess-gm', label: 'Guess the Grandmaster Move', description: 'Play inside 12 masterpieces by Morphy, Fischer, Kasparov & Carlsen', category: 'Training', keywords: 'gm master opera immortal kasparov fischer', icon: COMMAND_ICONS.Crown, run: () => openPuzzleMode('guessGm') },
+    { id: 'memory', label: 'Memory Board Visualization', description: 'Memorize real positions and reconstruct them from memory', category: 'Training', keywords: 'memory visualization blindfold', icon: COMMAND_ICONS.Eye, run: () => openPuzzleMode('memory') },
+    { id: 'drills', label: 'Endgame & Checkmate Drills', description: '15 essential checkmates and pawn/rook endgames vs. Stockfish', category: 'Training', keywords: 'endgame lucena philidor mate drill', icon: COMMAND_ICONS.GraduationCap, run: () => openPuzzleMode('drills') },
+    { id: 'learn', label: 'Learn Academy Hub', description: '6 guided training tracks with unified XP & completion rings', category: 'Training', keywords: 'academy tracks xp curriculum', icon: COMMAND_ICONS.GraduationCap, run: () => go('learn') },
+    { id: 'openings', label: 'Openings, Personal Tree & Opponent Scout', description: 'W/D/L OpeningTree, Leak Alerts, Opening Traps & Repertoire Recall', category: 'Training', keywords: 'opening tree scout leak traps repertoire', icon: COMMAND_ICONS.GitBranch, run: () => go('openings') },
+    { id: 'stats', label: '6-Pillar Player DNA & Scouting Report', description: 'Batch scout 20 games, DNA radar PNG, thrown leads & tilt analysis', category: 'Analysis & Review', keywords: 'dna radar scouting stats tilt thrown leads', icon: COMMAND_ICONS.Activity, run: () => go('stats') },
+    { id: 'library', label: 'Game Library & Import', description: 'Import Chess.com, Lichess, or PGN collections locally', category: 'Workspace', keywords: 'import chesscom lichess pgn games', icon: COMMAND_ICONS.LibraryBig, run: () => go('library') },
+    { id: 'watch', label: 'Watch Live Broadcasts', description: 'Follow live Lichess tournament rounds & analyze any board', category: 'Workspace', keywords: 'broadcast tournament live tv', icon: COMMAND_ICONS.Radio, run: () => go('watch') },
+    { id: 'theme', label: preferences.theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode', description: 'Toggle obsidian dark or clean daylight palette', category: 'Workspace', keywords: 'dark light theme color', icon: preferences.theme === 'light' ? COMMAND_ICONS.Moon : COMMAND_ICONS.Sun, run: () => void savePreferences({ ...preferences, theme: preferences.theme === 'light' ? 'dark' : 'light' }).catch(() => {}) },
+    { id: 'settings', label: 'Studio & Board Settings', description: '8 board themes (Walnut, Marble), 4 piece sets, sound & backup', category: 'Workspace', keywords: 'preferences walnut marble pieces sound backup', icon: COMMAND_ICONS.Settings2, run: () => setDialog('settings') },
+  ], [go, openPuzzleMode, preferences])
 
   const onPositionChange = useCallback((study: Study, cursor: string, gameId?: string) => setPosition({ study, cursor, gameId }), [])
   const open = useCallback((study: Study, cursor?: string, gameId?: string) => {
@@ -261,6 +299,10 @@ export function App() {
             event.preventDefault()
             go('home')
           }}><span className="brand-mark"><ChessKnight size={21} strokeWidth={1.75} aria-hidden="true" /></span><span>Chess Studio</span></a>
+          <button type="button" className="sidebar-quick-jump" aria-label="Quick Jump (Ctrl+K)" onClick={() => setDialog('command')}>
+            <span><Search size={14} aria-hidden="true" /> Quick jump…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
           <nav className="studio-nav" aria-label="Studio navigation">
             {navigationGroups.map(({ name, entries }) => (
               <div className="studio-nav-group" key={name}>
@@ -374,6 +416,7 @@ export function App() {
 
       {dialog === 'settings' && <PreferencesDialog preferences={{ ...preferences, autoReview }} onSave={async (value) => { await savePreferences(value) }} onRestored={(workspace) => { if (workspace) setLaunch({ workspace }) }} onClose={() => setDialog(undefined)} />}
       {dialog === 'shortcuts' && <Shortcuts onClose={() => setDialog(undefined)} />}
+      {dialog === 'command' && <CommandPalette items={commandItems} onClose={() => setDialog(undefined)} />}
       {similar && (page === 'analysis' || page === 'review') && <Suspense fallback={null}>
         <SimilarPositions {...similar} games={data.games} onClose={() => setSimilar(undefined)}
           onLibrary={() => go('library')} onOpen={(game, cursor) => open(game.study, cursor, game.id)} />

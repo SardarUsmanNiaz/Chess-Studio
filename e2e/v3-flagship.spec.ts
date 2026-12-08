@@ -33,11 +33,14 @@ test.describe('Chess Studio V3 flagship flows', () => {
   test('Learn Academy, OpeningTree, Maia bots, Move Map, Blindfold, and Multi-Chapter Studies render cleanly', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
 
-    // 1. Learn Academy Hub
+    // 1. Learn Academy Hub + Ctrl+K Quick Jump command palette
     await page.goto('/#learn')
     await expect(page.getByRole('heading', { name: 'Learn Academy' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Woodpecker Method Cycles' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Guess the Grandmaster Move' })).toBeVisible()
+    await page.keyboard.press('Control+k')
+    await expect(page.getByRole('dialog', { name: 'Quick Jump command palette' })).toBeVisible()
+    await page.keyboard.press('Escape')
 
     // 2. Openings -> My Tree & Scout (Personal OpeningTree + Opponent Scout)
     await page.goto('/#openings')

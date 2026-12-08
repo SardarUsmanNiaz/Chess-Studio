@@ -47,21 +47,28 @@ export function OpeningTree({
     }
   }, [pathUci])
 
-  async function scoutOpponent(event: React.FormEvent) {
-    event.preventDefault()
-    if (!oppName.trim() || loadingOpp) return
+  async function runScout(source: ImportSource, username: string) {
+    if (!username.trim() || loadingOpp) return
+    setMode('opponent')
+    setOppSource(source)
+    setOppName(username.trim())
     setLoadingOpp(true)
     setOppError('')
     try {
-      const batch = await importPublicGames(oppSource, oppName.trim(), 40)
+      const batch = await importPublicGames(source, username.trim(), 40)
       setOppGames(batch.games)
-      setScoutedName(oppName.trim())
+      setScoutedName(username.trim())
       setPathUci([])
     } catch (cause) {
       setOppError(cause instanceof Error ? cause.message : 'Could not fetch opponent games.')
     } finally {
       setLoadingOpp(false)
     }
+  }
+
+  async function scoutOpponent(event: React.FormEvent) {
+    event.preventDefault()
+    await runScout(oppSource, oppName)
   }
 
   function openInAnalysis(moves: string[], title: string) {
@@ -189,7 +196,34 @@ export function OpeningTree({
               })}
             </div>
           ) : (
-            <p className="field-hint" style={{ padding: '14px 16px' }}>No further recorded continuations from this position.</p>
+            <div className="opening-tree-empty">
+              <p className="field-hint" style={{ margin: 0 }}>
+                {mode === 'mine' && activeGames.length === 0
+                  ? 'No games in your local library yet. Import your Chess.com / Lichess games in Library, or try scouting a famous player right now:'
+                  : mode === 'opponent' && !scoutedName
+                    ? 'Enter any Chess.com or Lichess username above, or try 1-click scouting:'
+                    : 'No further recorded continuations from this position.'}
+              </p>
+              {((mode === 'mine' && activeGames.length === 0) || (mode === 'opponent' && !scoutedName)) && (
+                <div className="opening-quick-scouts">
+                  {([
+                    ['chesscom', 'Hikaru'],
+                    ['chesscom', 'MagnusCarlsen'],
+                    ['chesscom', 'GothamChess'],
+                  ] as const).map(([src, user]) => (
+                    <button
+                      key={user}
+                      type="button"
+                      className="rated-theme-chip"
+                      disabled={loadingOpp}
+                      onClick={() => void runScout(src, user)}
+                    >
+                      Scout {user}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
         </section>
 

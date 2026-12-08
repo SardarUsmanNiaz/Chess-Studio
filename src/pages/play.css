@@ -465,3 +465,46 @@
 .play-quick-pill { min-height: 38px; padding: 3px 5px; }
 .play-side-tile { width: 40px; height: 40px; }
 .bot-mode-choices label { min-height: 36px; }
+
+/* Maia Neural 5-column symmetric bot strip */
+.bot-maia-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.bot-maia-header > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .74rem;
+  font-weight: 760;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--accent);
+}
+
+.bot-maia-header > small {
+  font-size: .72rem;
+  color: var(--muted);
+}
+
+.bot-roster-maia {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bot-card-maia {
+  padding: 6px 3px 5px;
+  gap: 3px;
+}
+
+@media (max-width: 520px) {
+  .bot-roster-maia {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

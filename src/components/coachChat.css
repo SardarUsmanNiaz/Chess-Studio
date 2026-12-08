@@ -249,3 +249,59 @@
   border-color: var(--accent);
   color: #ffffff;
 }
+
+.review-board-dock {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.review-dock-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.review-dock-group .button.quiet {
+  min-height: 32px;
+  padding-inline: 9px;
+  font-size: .78rem;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--ink);
+}
+
+.review-dock-group .button.quiet:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--raised);
+}
+
+.review-coach-cta {
+  margin-left: auto;
+  min-height: 32px;
+  padding-inline: 11px;
+  font-size: .78rem;
+  background: color-mix(in srgb, var(--accent) 18%, var(--inset));
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--border));
+  color: var(--accent);
+}
+
+.review-coach-cta:hover {
+  background: color-mix(in srgb, var(--accent) 26%, var(--inset));
+}
+
+.review-coach-pills {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.review-ask-pill {
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border)) !important;
+  background: color-mix(in srgb, var(--accent) 12%, var(--inset)) !important;
+}

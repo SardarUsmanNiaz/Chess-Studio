@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Brain, Check, Download } from 'lucide-react'
-import { ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, Cell } from 'recharts'
+import { Cell, LabelList, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { downloadMaiaWeights, isMaiaModelCached, MAIA_ELO_BANDS, predictMaiaPolicy, type MaiaElo } from '../engine/maia'
 import type { EngineLine } from '../engine/uci'
 import { winPercent } from '../lib/review'
@@ -117,11 +117,17 @@ export function MoveMapChart({
 
       {downloadNote && <p className="field-hint" style={{ margin: 0 }}>{downloadNote}</p>}
 
+      <div className="move-map-legend" aria-hidden="true">
+        <span><i style={{ background: QUADRANT_COLOR['natural-best'] }} /> Natural &amp; Best</span>
+        <span><i style={{ background: QUADRANT_COLOR['hidden-brilliancy'] }} /> Hidden Brilliancy</span>
+        <span><i style={{ background: QUADRANT_COLOR['human-trap'] }} /> Human Trap</span>
+      </div>
+
       <div className="move-map-chart" aria-label="4-quadrant scatter plot of candidate moves">
-        <ResponsiveContainer width="100%" height={200}>
-          <ScatterChart margin={{ top: 12, right: 14, bottom: 18, left: 0 }}>
+        <ResponsiveContainer width="100%" height={190}>
+          <ScatterChart margin={{ top: 18, right: 18, bottom: 14, left: 0 }}>
             <XAxis type="number" dataKey="humanPct" domain={[0, 70]} unit="%" tick={{ fill: 'var(--muted)', fontSize: 10 }} name="Human likelihood" />
-            <YAxis type="number" dataKey="qualityPct" domain={[0, 100]} unit="%" tick={{ fill: 'var(--muted)', fontSize: 10 }} width={34} name="Engine quality" />
+            <YAxis type="number" dataKey="qualityPct" domain={[0, 105]} unit="%" tick={{ fill: 'var(--muted)', fontSize: 10 }} width={34} name="Engine quality" />
             <ReferenceLine x={14} stroke="var(--border)" strokeDasharray="3 4" />
             <ReferenceLine y={82} stroke="var(--border)" strokeDasharray="3 4" />
             <Tooltip
@@ -138,14 +144,15 @@ export function MoveMapChart({
               }}
             />
             <Scatter
-              data={points}
+              data={points.slice(0, 8)}
               isAnimationActive={false}
               onClick={(entry) => {
                 const pt = entry as unknown as MovePoint
                 if (pt?.uci && onPlayMove) onPlayMove(pt.uci)
               }}
             >
-              {points.map((pt) => (
+              <LabelList dataKey="san" position="top" offset={6} style={{ fill: 'var(--ink)', fontSize: 10, fontWeight: 700 }} />
+              {points.slice(0, 8).map((pt) => (
                 <Cell key={pt.uci} fill={QUADRANT_COLOR[pt.quadrant]} style={{ cursor: onPlayMove ? 'pointer' : 'default' }} />
               ))}
             </Scatter>

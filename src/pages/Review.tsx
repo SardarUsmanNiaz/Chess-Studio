@@ -753,32 +753,38 @@ export function Review({ gameId = 'review', study, myColor, report, chessComAccu
                 </select></label>
                 {nextCorrection && <button type="button" className="button secondary" onClick={() => inspect(nextCorrection.index)}>Next correction <ChevronRight size={15} /></button>}
               </div>}
-              <div className="review-board-actions">
-                <button type="button" className="button quiet" onClick={openAnalysis}>Open in analysis <ArrowUpRight size={15} /></button>
-                {onPlayPosition && (
-                  <button type="button" className="button quiet" disabled={nodeTerminal} onClick={() => onPlayPosition(node.fen, Boolean(node.chess960))}>
-                    <Bot size={15} /> Practice vs. bot
-                  </button>
-                )}
-                <button type="button" className="button quiet" onClick={() => onFindSimilar(node.fen)}><Layers3 size={15} /> Find similar positions</button>
-                {nodes.length > 1 && (
-                  <button type="button" className="button quiet" disabled={exportingVideo} onClick={() => void downloadReplayVideo()}>
-                    <Film size={15} /> {exportingVideo ? 'Rendering…' : 'Replay video'}
-                  </button>
-                )}
-                {review && move && (
-                  <button type="button" className="button quiet" disabled={exportingClip} onClick={() => void downloadVerticalClip()}>
-                    <Film size={15} /> {exportingClip ? 'Rendering 9:16…' : '9:16 Clip'}
-                  </button>
-                )}
-                {review && (
-                  <button type="button" className="button quiet" disabled={exportingCard} onClick={() => void downloadShareCard()}>
-                    <ImageDown size={15} /> {exportingCard ? 'Saving…' : 'Share card (PNG)'}
-                  </button>
-                )}
-                <button type="button" className="button quiet" aria-pressed={coachOpen} onClick={() => setCoachOpen((open) => !open)}>
-                  <MessageSquare size={15} /> Ask Coach
-                </button>
+              <div className="review-board-dock">
+                <div className="review-dock-group" aria-label="Study tools">
+                  <button type="button" className="button quiet" onClick={openAnalysis}>Open in analysis <ArrowUpRight size={15} /></button>
+                  {onPlayPosition && (
+                    <button type="button" className="button quiet" disabled={nodeTerminal} onClick={() => onPlayPosition(node.fen, Boolean(node.chess960))}>
+                      <Bot size={15} /> Practice vs. bot
+                    </button>
+                  )}
+                  <button type="button" className="button quiet" onClick={() => onFindSimilar(node.fen)}><Layers3 size={15} /> Find similar positions</button>
+                </div>
+                <div className="review-dock-group review-dock-share" aria-label="Export and AI Coach">
+                  {review && (
+                    <button type="button" className="button quiet" disabled={exportingCard} onClick={() => void downloadShareCard()}>
+                      <ImageDown size={15} /> {exportingCard ? 'Saving…' : 'Share card (PNG)'}
+                    </button>
+                  )}
+                  {review && move && (
+                    <button type="button" className="button quiet" disabled={exportingClip} onClick={() => void downloadVerticalClip()}>
+                      <Film size={15} /> {exportingClip ? 'Rendering 9:16…' : '9:16 Clip'}
+                    </button>
+                  )}
+                  {nodes.length > 1 && (
+                    <button type="button" className="button quiet" disabled={exportingVideo} onClick={() => void downloadReplayVideo()}>
+                      <Film size={15} /> {exportingVideo ? 'Rendering…' : 'Replay video'}
+                    </button>
+                  )}
+                  {mode === 'overview' && (
+                    <button type="button" className="button review-coach-cta" aria-pressed={coachOpen} onClick={() => setCoachOpen((open) => !open)}>
+                      <MessageSquare size={15} /> Ask Coach
+                    </button>
+                  )}
+                </div>
               </div>
             </section>
             <aside ref={inspectorPanel} tabIndex={-1} className="review-inspector" aria-label="Game review details">

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarClock, CheckCircle2, Circle, Crosshair, Crown, Flame, Gamepad2, GraduationCap, Radio, ScanLine, TrendingUp, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, CalendarClock, CheckCircle2, Circle, Crosshair, Crown, Flame, Gamepad2, GraduationCap, Layers, Radio, ScanLine, TrendingUp, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { BotAvatar } from '../components/BotAvatar'
 import { DailyPuzzleWidget } from '../components/DailyPuzzleWidget'
@@ -18,7 +18,7 @@ import { continuation, type Study } from '../lib/study'
 import type { PuzzleMode } from './Puzzles'
 import './home.css'
 
-type HomeLink = 'play' | 'analysis' | 'library' | 'puzzles' | 'openings' | 'watch'
+type HomeLink = 'play' | 'analysis' | 'library' | 'puzzles' | 'learn' | 'openings' | 'stats' | 'watch'
 type HomeProps = {
   activeGame: boolean
   hasStudy: boolean
@@ -138,7 +138,7 @@ export function Home({
             <img className="home-hero-image" src={`${import.meta.env.BASE_URL}opera-game.jpg`} alt="" fetchPriority="high" />
             <div className="home-hero-details">
               <h2 id="home-play-title">{activeGame ? 'Resume your match' : 'Play, analyze & master'}</h2>
-              <p>{activeGame ? 'Your clocks, moves, and opponent are waiting right where you left off.' : 'Battle 9 personality bots, drill multi-move tactics, and review every game with your coach.'}</p>
+              <p>{activeGame ? 'Your clocks, moves, and opponent are waiting right where you left off.' : 'Battle 14 personality & Maia human-style bots, drill 2,545 real tactics, and review every game with your coach.'}</p>
               <div className="home-hero-actions">
                 {link('play', <><Gamepad2 size={18} aria-hidden="true" /> {activeGame ? 'Continue game' : 'Play a bot'}</>, 'button primary', activeGame ? onResumeGame : undefined)}
                 {link('analysis', <><ScanLine size={17} aria-hidden="true" /> {hasStudy ? 'Resume analysis' : 'Open analysis'}</>, 'button secondary')}
@@ -237,6 +237,11 @@ export function Home({
                 <span className="home-action-text"><strong>Practice a mistake</strong><small>{practice.move.kind} on move {practice.move.number} · {practice.game.white} vs {practice.game.black}</small></span>
                 <ArrowRight size={16} aria-hidden="true" />
               </button></li>}
+              <li><button type="button" className="home-action" onClick={() => onOpenPuzzleMode ? onOpenPuzzleMode('woodpecker') : onNavigate('puzzles')}>
+                <span className="home-action-mark" data-tint="orange"><Layers size={18} aria-hidden="true" /></span>
+                <span className="home-action-text"><strong>Woodpecker &amp; Guess the GM</strong><small>Fixed tactical cycles &amp; 12 classic GM masterpieces</small></span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button></li>
               <li><button type="button" className="home-action" onClick={() => onOpenPuzzleMode ? onOpenPuzzleMode('rush') : onNavigate('puzzles')}>
                 <span className="home-action-mark" data-tint="orange"><Flame size={18} aria-hidden="true" /></span>
                 <span className="home-action-text"><strong>Puzzle Rush</strong><small>{bestRush > 0 ? `Personal best: ${bestRush} solved` : '3-min, 5-min & 3-strike Survival'}</small></span>
@@ -247,14 +252,24 @@ export function Home({
                 <span className="home-action-text"><strong>Endgame drills</strong><small>{masteredDrills} of {ENDGAME_DRILLS.length} checkmates & endgames mastered</small></span>
                 <ArrowRight size={16} aria-hidden="true" />
               </button></li>
+              <li>{link('learn', <>
+                <span className="home-action-mark" data-tint="teal"><GraduationCap size={18} aria-hidden="true" /></span>
+                <span className="home-action-text"><strong>Learn Academy</strong><small>6 guided tracks with XP &amp; progress rings</small></span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </>, 'home-action')}</li>
               <li>{link('puzzles', <>
                 <span className="home-action-mark" data-tint="gold"><Crosshair size={18} aria-hidden="true" /></span>
-                <span className="home-action-text"><strong>Puzzles</strong><small>{due ? `${due} mistake ${due === 1 ? 'position' : 'positions'} due` : 'Rated tactics, defense & board vision'}</small></span>
+                <span className="home-action-text"><strong>Puzzles</strong><small>{due ? `${due} mistake ${due === 1 ? 'position' : 'positions'} due` : '2,545 real CC0 tactics, memory & vision'}</small></span>
                 <ArrowRight size={16} aria-hidden="true" />
               </>, 'home-action')}</li>
               <li>{link('openings', <>
                 <span className="home-action-mark" data-tint="blue"><BookOpen size={18} aria-hidden="true" /></span>
-                <span className="home-action-text"><strong>Opening explorer</strong><small>Masters win-rate bars & repertoire trainer</small></span>
+                <span className="home-action-text"><strong>Opening explorer</strong><small>Personal OpeningTree, Opponent Scout &amp; traps</small></span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </>, 'home-action')}</li>
+              <li>{link('stats', <>
+                <span className="home-action-mark" data-tint="green"><TrendingUp size={18} aria-hidden="true" /></span>
+                <span className="home-action-text"><strong>6-Pillar Player DNA</strong><small>25-second scouting report, thrown leads &amp; tilt</small></span>
                 <ArrowRight size={16} aria-hidden="true" />
               </>, 'home-action')}</li>
               <li>{link('watch', <>

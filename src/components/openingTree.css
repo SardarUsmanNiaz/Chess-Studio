@@ -200,3 +200,23 @@
   gap: 6px;
   margin-top: 2px;
 }
+
+.opening-tree-toolbar .segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.opening-tree-empty {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.opening-quick-scouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

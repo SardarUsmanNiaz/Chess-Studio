@@ -49,6 +49,20 @@ export function BotAvatar({ name, size = 44, className = '' }: { name: AvatarKin
             <circle cx="32" cy="32" r="5" fill={c.ring} />
             <path d="M32 8v8M32 48v8M8 32h8M48 32h8M22 10v6M42 10v6M22 48v6M42 48v6" stroke={c.ring} strokeWidth="2.2" strokeLinecap="round" />
           </g>
+        ) : name.startsWith('Maia') ? (
+          /* Maia Human-Like Neural Network Constellation */
+          <g>
+            <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="rgba(0,0,0,0.28)" stroke={c.ring} strokeWidth="2.2" />
+            <path d="M32 10 L32 32 L51 21 M32 32 L51 43 M32 32 L32 54 M32 32 L13 43 M32 32 L13 21" stroke={c.accent} strokeWidth="1.5" opacity="0.55" />
+            <circle cx="32" cy="32" r="6.5" fill={c.ring} />
+            <circle cx="32" cy="32" r="2.6" fill="#ffffff" />
+            <circle cx="32" cy="13" r="3" fill={c.accent} />
+            <circle cx="48" cy="22" r="2.6" fill={c.accent} />
+            <circle cx="48" cy="42" r="2.6" fill={c.accent} />
+            <circle cx="32" cy="51" r="3" fill={c.accent} />
+            <circle cx="16" cy="42" r="2.6" fill={c.accent} />
+            <circle cx="16" cy="22" r="2.6" fill={c.accent} />
+          </g>
         ) : (
           /* Expressive Editorial Character Portrait */
           <g>

@@ -349,3 +349,40 @@
   color: var(--muted);
   font-size: .71rem;
 }
+
+.move-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: .71rem;
+  font-weight: 660;
+  color: var(--muted);
+}
+
+.move-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.move-map-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+@media (max-width: 520px) {
+  .analysis-workspace .workspace-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .analysis-workspace .workspace-actions .button {
+    min-height: 36px;
+    padding-inline: 5px;
+    font-size: .74rem;
+    gap: 4px;
+  }
+}

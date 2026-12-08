@@ -1,9 +1,11 @@
 .puzzle-modes {
-  display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
-  margin-bottom: 16px; scrollbar-width: none; gap: 4px; padding: 4px;
+  display: flex; flex-wrap: wrap; max-width: 100%;
+  margin-bottom: 16px; gap: 5px; padding: 6px;
 }
-.puzzle-modes::-webkit-scrollbar { display: none; }
-.puzzle-modes button { min-height: 38px; padding-inline: 13px; white-space: nowrap; flex: 0 0 auto; }
+.puzzle-modes button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding-inline: 12px; white-space: nowrap; flex: 0 0 auto; font-size: .82rem;
+}
 .lab-panel .subtle-count { flex: none; font-variant-numeric: tabular-nums; }
 .lab-notation {
   margin: 0;

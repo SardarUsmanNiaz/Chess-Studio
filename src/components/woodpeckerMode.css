@@ -182,3 +182,48 @@
   background: color-mix(in srgb, #38bdf8 14%, var(--inset));
   color: #38bdf8;
 }
+
+.woodpecker-size-pills {
+  flex-wrap: nowrap;
+}
+
+.woodpecker-size-pills .rated-theme-chip {
+  min-width: 48px;
+  text-align: center;
+}
+
+.woodpecker-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .woodpecker-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.woodpecker-guide-step {
+  padding: 16px;
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+
+.woodpecker-guide-step .studio-badge {
+  justify-self: start;
+}
+
+.woodpecker-guide-step h3 {
+  margin: 0;
+  font-size: .96rem;
+  font-weight: 780;
+}
+
+.woodpecker-guide-step p {
+  margin: 0;
+  font-size: .82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}

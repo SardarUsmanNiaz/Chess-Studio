@@ -312,10 +312,11 @@ export function WoodpeckerMode({
                   key={count}
                   type="button"
                   className="rated-theme-chip"
+                  aria-label={`${count} puzzles`}
                   aria-pressed={size === count}
                   onClick={() => setSize(count)}
                 >
-                  {count} puzzles
+                  {count}
                 </button>
               ))}
             </div>
@@ -328,6 +329,26 @@ export function WoodpeckerMode({
           </button>
         </div>
       </section>
+
+      {sets.length === 0 && (
+        <section className="woodpecker-guide" aria-label="How Woodpecker cycles work">
+          <article className="panel woodpecker-guide-step">
+            <span className="studio-badge">Step 1</span>
+            <h3>Build a fixed tactical pack</h3>
+            <p>Lock in 20 to 200 real human-game puzzles matched to your rating band or weakest motif.</p>
+          </article>
+          <article className="panel woodpecker-guide-step">
+            <span className="studio-badge">Step 2</span>
+            <h3>Set your Cycle 1 baseline</h3>
+            <p>Solve every puzzle carefully to establish your starting accuracy and total completion time.</p>
+          </article>
+          <article className="panel woodpecker-guide-step">
+            <span className="studio-badge">Step 3</span>
+            <h3>Halve your time each cycle</h3>
+            <p>Repeat the exact same set across Cycles 2, 3, and 4 — watch your speedup climb 2×–4× as motifs become automatic.</p>
+          </article>
+        </section>
+      )}
 
       {sets.length > 0 && (
         <section className="woodpecker-sets-grid" aria-label="Your Woodpecker sets">

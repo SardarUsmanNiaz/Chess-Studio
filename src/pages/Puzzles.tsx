@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, CircleHelp, Clock3, Crosshair } from 'lucide-react'
+import { Brain, Check, CircleHelp, Clock3, Crosshair, Crown, Eye, Flame, GraduationCap, Layers, Shield, Sparkles, Timer, Zap } from 'lucide-react'
 import { StudyBoard } from '../components/Board'
 import { BoardVision } from '../components/BoardVision'
 import { EndgameDrills } from '../components/EndgameDrills'
@@ -31,11 +31,19 @@ function dateLabel(date: number) {
 
 export type PuzzleMode = 'practice' | 'rated' | 'rush' | 'woodpecker' | 'guessGm' | 'memory' | 'sprint' | 'defense' | 'calculation' | 'vision' | 'drills'
 
-const modes: readonly (readonly [PuzzleMode, string])[] = [
-  ['practice', 'Spaced practice'], ['rated', 'Rated puzzles'], ['rush', 'Puzzle Rush'], ['woodpecker', 'Woodpecker'],
-  ['guessGm', 'Guess the GM'], ['memory', 'Memory board'], ['drills', 'Endgame drills'],
-  ['sprint', 'Tactics sprint'], ['defense', 'Defensive puzzles'], ['calculation', 'Calculation'], ['vision', 'Board vision'],
-]
+const modes = [
+  { value: 'practice', label: 'Spaced practice', icon: Clock3 },
+  { value: 'rated', label: 'Rated puzzles', icon: Sparkles },
+  { value: 'rush', label: 'Puzzle Rush', icon: Flame },
+  { value: 'woodpecker', label: 'Woodpecker', icon: Layers },
+  { value: 'guessGm', label: 'Guess the GM', icon: Crown },
+  { value: 'memory', label: 'Memory board', icon: Eye },
+  { value: 'drills', label: 'Endgame drills', icon: GraduationCap },
+  { value: 'sprint', label: 'Tactics sprint', icon: Timer },
+  { value: 'defense', label: 'Defensive puzzles', icon: Shield },
+  { value: 'calculation', label: 'Calculation', icon: Brain },
+  { value: 'vision', label: 'Board vision', icon: Zap },
+] as const satisfies readonly { value: PuzzleMode; label: string; icon: typeof Crosshair }[]
 
 export function Puzzles({
   puzzles, games, reviews, sound, sprintBest, puzzleStats = defaultPuzzleRatingProfile, rushBests = [], drills = [], woodpeckerSets = [],
@@ -119,7 +127,11 @@ export function Puzzles({
     <main className="workspace feature-workspace">
       <div className="workspace-heading"><div><h1>Personal puzzles</h1><p>Practice tactics, calculation, and board awareness.</p></div>{mode === 'practice' && <span className="studio-badge"><Clock3 size={15} /> {due.length} due</span>}</div>
       <div className="segmented puzzle-modes" role="group" aria-label="Puzzle mode">
-        {modes.map(([value, label]) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{label}</button>)}
+        {modes.map(({ value, label, icon: Icon }) => (
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>
+            <Icon size={14} aria-hidden="true" /> {label}
+          </button>
+        ))}
       </div>
       <div hidden={mode !== 'sprint'}><TacticsSprint puzzles={visible} best={sprintBest} sound={sound} onBest={onSprintBest} onOpen={onOpen} onLibrary={onLibrary} /></div>
       {mode === 'rated' && <RatedPuzzles profile={puzzleStats} sound={sound} dailyRequest={dailyNonce}

@@ -72,19 +72,26 @@ export function MoveComparison({ move, view, progress, clock, opponentReply, voi
           <div className="review-coach-meta">
             <strong>Coach</strong>
             {feedback?.motif && <span className="review-motif-pill">{feedback.motif}</span>}
-            {voiceSupported && onToggleVoice && (
-              <button
-                type="button"
-                className="review-voice-toggle"
-                aria-pressed={voiceEnabled}
-                aria-label={voiceEnabled ? 'Mute coach voice' : 'Speak coach commentary'}
-                title={voiceEnabled ? 'Mute coach voice' : 'Speak coach commentary'}
-                onClick={onToggleVoice}
-              >
-                {voiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                <span>{voiceEnabled ? 'Voice on' : 'Voice'}</span>
-              </button>
-            )}
+            <div className="review-coach-pills">
+              {onAskCoach && (
+                <button type="button" className="review-voice-toggle review-ask-pill" onClick={onAskCoach}>
+                  <MessageSquare size={13} /> <span>Ask Coach</span>
+                </button>
+              )}
+              {voiceSupported && onToggleVoice && (
+                <button
+                  type="button"
+                  className="review-voice-toggle"
+                  aria-pressed={voiceEnabled}
+                  aria-label={voiceEnabled ? 'Mute coach voice' : 'Speak coach commentary'}
+                  title={voiceEnabled ? 'Mute coach voice' : 'Speak coach commentary'}
+                  onClick={onToggleVoice}
+                >
+                  {voiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                  <span>{voiceEnabled ? 'Voice on' : 'Voice'}</span>
+                </button>
+              )}
+            </div>
           </div>
           <p className="review-loss">{feedback?.explanation ?? 'Review the game again to refresh this move’s analysis.'}</p>
         </div>
@@ -119,7 +126,6 @@ export function MoveComparison({ move, view, progress, clock, opponentReply, voi
         <button className="button quiet" type="button" aria-pressed={view === 'before'} onClick={onBefore}><RotateCcw size={14} /> Before move</button>
         {onRetry && <button className="button secondary review-retry-current" type="button" onClick={onRetry}><Crosshair size={14} /> Retry this move</button>}
         {onTrain && <button className="button primary" type="button" onClick={onTrain}><Target size={14} /> Train this mistake</button>}
-        {onAskCoach && <button className="button quiet" type="button" onClick={onAskCoach}><MessageSquare size={14} /> Ask Coach</button>}
       </div>
 
       {onToggleMistakeTag && (move.kind === 'Inaccuracy' || correctionKinds.includes(move.kind)) && (

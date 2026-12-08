@@ -132,7 +132,9 @@ export function Stats({
             ? `Scouting ${scoutProgress.done}/${scoutProgress.total} games${scoutProgress.currentMatch ? ` · ${scoutProgress.currentMatch}` : ''}…`
             : scoutMessage || (unreviewedCount > 0
               ? `${unreviewedCount} recent ${unreviewedCount === 1 ? 'game is' : 'games are'} ready to batch-scout locally with Stockfish 18.`
-              : 'Your recent games are scouted — inspect your 6-pillar strengths, thrown leads, and tilt below.')}
+              : entries.length > 0
+                ? 'Your recent games are scouted — inspect your 6-pillar strengths, thrown leads, and tilt below.'
+                : 'Import your Chess.com / Lichess archive or finish a bot game, then batch-scout 20 games locally in 25 seconds.')}
         </p>
       </div>
       <div className="stats-scout-actions">
@@ -147,6 +149,11 @@ export function Stats({
             </button>
           )
         )}
+        {entries.length === 0 && unreviewedCount === 0 && (
+          <button type="button" className="button primary" onClick={onLibrary}>
+            Import games to scout
+          </button>
+        )}
         {entries.length > 0 && (
           <button type="button" className="button secondary" disabled={exportingDna} onClick={() => void downloadDnaCard()}>
             <ImageDown size={15} /> {exportingDna ? 'Exporting…' : 'Export DNA Card (PNG)'}
@@ -159,12 +166,19 @@ export function Stats({
   const masteryStrip = (
     <div className="stats-metrics" style={{ marginBottom: 16 }}>
       {[
-        { label: 'Puzzle rating', value: `${puzzleStats.rating} (peak ${puzzleStats.peak})`, icon: TrendingUp },
-        { label: 'Bot crowns', value: `${crowns.earned} / ${crowns.max}`, icon: Crown },
-        { label: 'Endgame drills', value: `${completedDrills} / ${ENDGAME_DRILLS.length}`, icon: GraduationCap },
-        { label: 'Daily streak', value: `${streak.current} ${streak.current === 1 ? 'day' : 'days'}`, icon: Flame },
-      ].map(({ label, value, icon: Icon }) => (
-        <section key={label} className="panel stat-metric"><span className="panel-icon"><Icon size={17} /></span><div><h2>{label}</h2><strong>{value}</strong></div></section>
+        { label: 'Puzzle rating', value: `${puzzleStats.rating}`, sub: `Peak ${puzzleStats.peak}`, icon: TrendingUp },
+        { label: 'Bot crowns', value: `${crowns.earned} / ${crowns.max}`, sub: '14-bot ladder', icon: Crown },
+        { label: 'Endgame drills', value: `${completedDrills} / ${ENDGAME_DRILLS.length}`, sub: 'Mastered', icon: GraduationCap },
+        { label: 'Daily streak', value: `${streak.current} ${streak.current === 1 ? 'day' : 'days'}`, sub: streak.longest > 0 ? `Best ${streak.longest}d` : 'Start today', icon: Flame },
+      ].map(({ label, value, sub, icon: Icon }) => (
+        <section key={label} className="panel stat-metric">
+          <span className="panel-icon"><Icon size={17} /></span>
+          <div>
+            <h2>{label}</h2>
+            <strong className="stat-metric-val">{value}</strong>
+            <small className="stat-metric-sub">{sub}</small>
+          </div>
+        </section>
       ))}
     </div>
   )
@@ -173,7 +187,24 @@ export function Stats({
     <main className="workspace feature-workspace"><div className="workspace-heading"><div><h1>Training stats</h1><p>See where your decisions improve and where mistakes repeat.</p></div></div>
       {scoutBanner}
       {masteryStrip}
-      <section className="panel feature-empty"><span className="large-panel-icon"><TrendingUp size={28} /></span><h2>Build your training baseline</h2><p>Review games (or click Scout above) to generate your 6-Pillar Player DNA, thrown leads, and openings to revisit.</p><button type="button" className="button primary" onClick={onLibrary}>Open game library</button></section>
+      <section className="panel stats-empty-dna">
+        <div className="stats-empty-copy">
+          <span className="large-panel-icon"><RadarIcon size={26} /></span>
+          <h2>Unlock your 6-Pillar Player DNA</h2>
+          <p>Review even 1 game (or batch-scout 20 from Library) to reveal your hexagon skill profile across Opening, Tactics, Conversion, Defense, Endgame, and Time Management — plus thrown-lead drills and tilt tracking.</p>
+          <div className="analysis-game-actions">
+            <button type="button" className="button primary" onClick={onLibrary}>Open game library</button>
+          </div>
+        </div>
+        <div className="stats-empty-preview" aria-hidden="true">
+          {['Opening', 'Tactics', 'Conversion', 'Defense', 'Endgame', 'Time'].map((pillar, i) => (
+            <div key={pillar} className="stats-preview-pillar">
+              <span>{pillar}</span>
+              <div className="phase-track"><i style={{ width: `${58 + ((i * 11) % 34)}%`, opacity: 0.45 }} /></div>
+            </div>
+          ))}
+        </div>
+      </section>
     </main>
   )
 
