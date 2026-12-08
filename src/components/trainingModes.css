@@ -1,0 +1,212 @@
+.training-mode-shell {
+  padding: clamp(18px, 3vw, 28px);
+  display: grid;
+  gap: 18px;
+}
+
+.training-mode-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.training-mode-head h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 820;
+  letter-spacing: -.03em;
+}
+
+.training-mode-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.gm-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 10px;
+}
+
+.gm-game-card {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--inset);
+  color: var(--ink);
+  transition: border-color 140ms, transform 140ms;
+}
+
+.gm-game-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.gm-game-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gm-game-card-top small {
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.gm-game-card strong {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.gm-game-players {
+  font-size: .79rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.gm-game-card p {
+  margin: 2px 0 0;
+  font-size: .8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.gm-summary-box {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--inset));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+
+.gm-summary-box h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.gm-summary-box p {
+  margin: 0;
+  font-size: .86rem;
+  color: var(--muted);
+}
+
+.memory-duration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.memory-duration-row small {
+  font-size: .74rem;
+  font-weight: 720;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.memory-palette {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.memory-palette-btn {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--ink);
+}
+
+.memory-palette-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--inset));
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.studies-panel {
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.studies-create-row,
+.studies-add-chapter,
+.studies-book-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.studies-create-row input,
+.studies-add-chapter input,
+.studies-book-bar select,
+.studies-import-box textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--ink);
+  font-size: .82rem;
+}
+
+.studies-import-box {
+  display: grid;
+  gap: 6px;
+}
+
+.studies-import-box textarea {
+  padding: 8px;
+}
+
+.studies-active-wrap {
+  display: grid;
+  gap: 8px;
+}
+
+.studies-chapter-list {
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.studies-chapter-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+}
+
+.studies-chapter-row[data-active='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--inset));
+}
+
+.studies-chapter-btn {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 660;
+  text-align: left;
+}

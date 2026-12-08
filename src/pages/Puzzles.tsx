@@ -3,11 +3,15 @@ import { Check, CircleHelp, Clock3, Crosshair } from 'lucide-react'
 import { StudyBoard } from '../components/Board'
 import { BoardVision } from '../components/BoardVision'
 import { EndgameDrills } from '../components/EndgameDrills'
+import { GuessTheMove } from '../components/GuessTheMove'
+import { MemoryBoard } from '../components/MemoryBoard'
 import { PuzzleRush } from '../components/PuzzleRush'
 import { RatedPuzzles } from '../components/RatedPuzzles'
 import { TacticsSprint } from '../components/TacticsSprint'
 import { TrainingLab } from '../components/TrainingLab'
+import { WoodpeckerMode } from '../components/WoodpeckerMode'
 import type { CuratedPuzzle } from '../data/puzzles'
+import type { WoodpeckerSet } from '../lib/woodpecker'
 import type { DrillProgress, SavedReview } from '../db/local'
 import { calculationPositions, defensivePositions, starterCalculation, starterDefense } from '../lib/advancedTraining'
 import { CHESS960_VARIANT, openPosition } from '../lib/chess960'
@@ -25,27 +29,31 @@ function dateLabel(date: number) {
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(date)
 }
 
-export type PuzzleMode = 'practice' | 'rated' | 'rush' | 'sprint' | 'defense' | 'calculation' | 'vision' | 'drills'
+export type PuzzleMode = 'practice' | 'rated' | 'rush' | 'woodpecker' | 'guessGm' | 'memory' | 'sprint' | 'defense' | 'calculation' | 'vision' | 'drills'
 
 const modes: readonly (readonly [PuzzleMode, string])[] = [
-  ['practice', 'Spaced practice'], ['rated', 'Rated puzzles'], ['rush', 'Puzzle Rush'], ['drills', 'Endgame drills'],
+  ['practice', 'Spaced practice'], ['rated', 'Rated puzzles'], ['rush', 'Puzzle Rush'], ['woodpecker', 'Woodpecker'],
+  ['guessGm', 'Guess the GM'], ['memory', 'Memory board'], ['drills', 'Endgame drills'],
   ['sprint', 'Tactics sprint'], ['defense', 'Defensive puzzles'], ['calculation', 'Calculation'], ['vision', 'Board vision'],
 ]
 
 export function Puzzles({
-  puzzles, games, reviews, sound, sprintBest, puzzleStats = defaultPuzzleRatingProfile, rushBests = [], drills = [],
-  launchRequest, onSprintBest, onRatedResult, onRushBest, onDrillComplete, onGrade, onOpen, onReview, onLibrary,
+  puzzles, games, reviews, sound, sprintBest, puzzleStats = defaultPuzzleRatingProfile, rushBests = [], drills = [], woodpeckerSets = [],
+  launchRequest, onSprintBest, onRatedResult, onRushBest, onDrillComplete, onSaveWoodpecker, onDeleteWoodpecker, onGrade, onOpen, onReview, onLibrary,
 }: {
   puzzles: PersonalPuzzle[]; games: LibraryGame[]; reviews: SavedReview[]; sound: boolean
   sprintBest: SprintBest | undefined
   puzzleStats?: PuzzleRatingProfile
   rushBests?: readonly RushBest[]
   drills?: readonly DrillProgress[]
+  woodpeckerSets?: readonly WoodpeckerSet[]
   launchRequest?: { mode: PuzzleMode; daily?: boolean; nonce: number }
   onSprintBest: (best: SprintBest) => Promise<void>
   onRatedResult?: (puzzle: CuratedPuzzle, solved: boolean, isDaily: boolean) => Promise<{ delta: number }>
   onRushBest?: (mode: RushMode, solved: number, elapsedMs: number) => Promise<void>
   onDrillComplete?: (id: string, moves: number) => Promise<void>
+  onSaveWoodpecker?: (set: WoodpeckerSet) => Promise<void>
+  onDeleteWoodpecker?: (id: string) => Promise<void>
   onGrade: (id: string, grade: 'again' | 'solved') => Promise<void>
   onOpen: (study: Study, cursor?: string) => void
   onReview: (game: LibraryGame) => void
@@ -120,6 +128,12 @@ export function Puzzles({
       {mode === 'rush' && <PuzzleRush bests={rushBests} sound={sound}
         onSaveBest={(rushMode, solved, elapsed) => onRushBest ? onRushBest(rushMode, solved, elapsed) : Promise.resolve()}
         onOpenAnalysis={onOpen} />}
+      {mode === 'woodpecker' && <WoodpeckerMode sets={woodpeckerSets} sound={sound}
+        onSaveSet={(set) => onSaveWoodpecker ? onSaveWoodpecker(set) : Promise.resolve()}
+        onDeleteSet={(id) => onDeleteWoodpecker ? onDeleteWoodpecker(id) : Promise.resolve()}
+        onOpenAnalysis={onOpen} />}
+      {mode === 'guessGm' && <GuessTheMove sound={sound} onOpenAnalysis={onOpen} />}
+      {mode === 'memory' && <MemoryBoard sound={sound} />}
       {mode === 'drills' && <EndgameDrills progress={drills} sound={sound}
         onComplete={(id, moves) => onDrillComplete ? onDrillComplete(id, moves) : Promise.resolve()}
         onOpenAnalysis={onOpen} />}

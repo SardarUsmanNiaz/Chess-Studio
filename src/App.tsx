@@ -1,11 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Color } from 'chess.js'
-import { Activity, BookOpen, ChartNoAxesColumnIncreasing, ChessKnight, Crosshair, Ellipsis, Gamepad2, House, Keyboard, LibraryBig, LockKeyhole, Moon, Radio, ScanLine, Settings2, Sun } from 'lucide-react'
+import { Activity, BookOpen, ChartNoAxesColumnIncreasing, ChessKnight, Crosshair, Ellipsis, Gamepad2, GraduationCap, House, Keyboard, LibraryBig, LockKeyhole, Moon, Radio, ScanLine, Settings2, Sun } from 'lucide-react'
 import { BoardDisplayContext } from './components/Board'
 import { PreferencesDialog } from './components/PreferencesDialog'
 import { QuickReviewBar } from './components/QuickReviewBar'
 import { Shortcuts } from './components/Shortcuts'
-import { addLibraryGames, markReviewFailed, recordDailyActivity, recordDrillCompletion, recordGuidedPractice, recordPuzzle, recordRatedPuzzleResult, recordRushBest, recordSprintBest, savePreferences, saveStudyGame, storeReview, studioChanges, updateGameMetadata, type StudioData } from './db/local'
+import { addLibraryGames, deleteMistakeTag, deleteMultiChapterStudy, deleteWoodpeckerSet, markReviewFailed, recordDailyActivity, recordDrillCompletion, recordGuidedPractice, recordPuzzle, recordRatedPuzzleResult, recordRushBest, recordSprintBest, saveMistakeTag, saveMultiChapterStudy, savePreferences, saveStudyGame, saveWoodpeckerSet, storeReview, studioChanges, updateGameMetadata, type StudioData } from './db/local'
 import { createLibraryGame, studySignature, type LibraryGame } from './lib/library'
 import { examplePgn } from './lib/examples'
 import { importPgn } from './lib/pgn'
@@ -21,6 +21,7 @@ import { Analysis, type AnalysisLaunch } from './pages/Analysis'
 import { Home } from './pages/Home'
 import type { PuzzleMode } from './pages/Puzzles'
 
+const Learn = lazy(() => import('./pages/Learn').then((module) => ({ default: module.Learn })))
 const Library = lazy(() => import('./pages/Library').then((module) => ({ default: module.Library })))
 const Openings = lazy(() => import('./pages/Openings').then((module) => ({ default: module.Openings })))
 const Play = lazy(() => import('./pages/Play').then((module) => ({ default: module.Play })))
@@ -36,6 +37,7 @@ const destinations = [
   { name: 'Analysis', key: 'analysis', icon: ScanLine },
   { name: 'Review', key: 'review', icon: ChartNoAxesColumnIncreasing },
   { name: 'Puzzles', key: 'puzzles', icon: Crosshair },
+  { name: 'Learn', key: 'learn', icon: GraduationCap },
   { name: 'Openings', key: 'openings', icon: BookOpen },
   { name: 'Library', key: 'library', icon: LibraryBig },
   { name: 'Stats', key: 'stats', icon: Activity },
@@ -44,14 +46,14 @@ const destinations = [
 type Page = (typeof destinations)[number]['key']
 const navigationGroups = [
   { name: 'Workspace', entries: destinations.slice(0, 4) },
-  { name: 'Training', entries: destinations.slice(4, 6) },
-  { name: 'Collection', entries: destinations.slice(6) },
+  { name: 'Training', entries: destinations.slice(4, 7) },
+  { name: 'Collection', entries: destinations.slice(7) },
 ]
 const primaryPages: readonly Page[] = ['home', 'play', 'analysis', 'watch']
 const mobilePrimary = destinations.filter(({ key }) => primaryPages.includes(key))
 const mobileSecondary = destinations.filter(({ key }) => !primaryPages.includes(key))
 
-const emptyData: StudioData = { games: [], reviews: [], puzzles: [], preferences: defaultPreferences, jobs: [], sprintBest: undefined, puzzleStats: defaultPuzzleRatingProfile, rushBests: [], drills: [], activity: [] }
+const emptyData: StudioData = { games: [], reviews: [], puzzles: [], preferences: defaultPreferences, jobs: [], sprintBest: undefined, puzzleStats: defaultPuzzleRatingProfile, rushBests: [], drills: [], activity: [], woodpeckerSets: [], mistakeTags: [], studies: [] }
 
 async function saveComputerGame(study: Study, myColor: Color) {
   await saveStudyGame(createLibraryGame(study, { myColor }))
@@ -307,15 +309,18 @@ export function App() {
         }}
         onExample={() => { setLaunch({ example: true }); go('analysis') }} />}
       <div hidden={page !== 'analysis'}>
-        <Analysis active={page === 'analysis'} launch={launch} sound={preferences.sound} games={data.games} onPositionChange={onPositionChange} onStorageChange={setStorage}
+        <Analysis active={page === 'analysis'} launch={launch} sound={preferences.sound} games={data.games} studies={data.studies}
+          onSaveMultiStudy={async (book) => { await saveMultiChapterStudy(book) }} onDeleteMultiStudy={async (id) => { await deleteMultiChapterStudy(id) }}
+          onPositionChange={onPositionChange} onStorageChange={setStorage}
           onSave={async (study) => { await saveStudyGame(recordFor(study)) }}
           onReview={(study) => selectReview(recordFor(study))} onExplore={() => go('openings')}
           onFindSimilar={(fen, gameId) => setSimilar({ fen, gameId })} onPlayPosition={playPosition} onBoardAppearance={() => setDialog('settings')} />
       </div>
       <Suspense fallback={<main className="workspace"><p role="status" className="field-hint">Opening {destinations.find(({ key }) => key === page)?.name.toLowerCase()}…</p></main>}>
       {page === 'review' && (currentReview ? (
-        <Review key={`${currentReview.id}|${currentSignature}`} study={currentReview.study} myColor={currentReview.myColor} report={savedReview?.report} chessComAccuracy={chessComAccuracy}
-          sound={preferences.sound} trainingLaunch={trainingLaunch}
+        <Review key={`${currentReview.id}|${currentSignature}`} gameId={currentReview.id} study={currentReview.study} myColor={currentReview.myColor} report={savedReview?.report} chessComAccuracy={chessComAccuracy}
+          sound={preferences.sound} trainingLaunch={trainingLaunch} mistakeTags={data.mistakeTags}
+          onSaveMistakeTag={async (entry) => { await saveMistakeTag(entry) }} onDeleteMistakeTag={async (id) => { await deleteMistakeTag(id) }}
           onComplete={async (report) => { await storeReview(currentReview, report); void recordDailyActivity('reviews').catch(() => {}) }} onOpenAnalysis={(study, cursor) => open(study, cursor, currentReview.id)}
           onFindSimilar={(fen) => setSimilar({ fen, gameId: currentReview.id })} onPlayPosition={playPosition} onTrainResult={(move, grade) => recordGuidedPractice(currentReview, move, grade)} />
       ) : (
@@ -341,17 +346,27 @@ export function App() {
         onImport={(games) => addLibraryGames(games, autoReview)} onUpdate={async (game) => { await updateGameMetadata(game) }}
         onOpen={(game) => open(game.study, undefined, game.id)} onReview={selectReview} />}
       {showPuzzles && <div hidden={page !== 'puzzles'}><Puzzles puzzles={data.puzzles} games={data.games} reviews={data.reviews} sound={preferences.sound}
-        puzzleStats={data.puzzleStats} rushBests={data.rushBests} drills={data.drills} launchRequest={puzzleLaunch}
+        puzzleStats={data.puzzleStats} rushBests={data.rushBests} drills={data.drills} woodpeckerSets={data.woodpeckerSets} launchRequest={puzzleLaunch}
         onGrade={async (id, grade) => { await recordPuzzle(id, grade); if (grade === 'solved') void recordDailyActivity('puzzles').catch(() => {}) }}
         onRatedResult={recordRatedPuzzleResult} onRushBest={recordRushBest} onDrillComplete={recordDrillCompletion}
+        onSaveWoodpecker={async (set) => { await saveWoodpeckerSet(set) }} onDeleteWoodpecker={async (id) => { await deleteWoodpeckerSet(id) }}
         onOpen={open} onReview={selectReview} onLibrary={() => go('library')} sprintBest={data.sprintBest} onSprintBest={recordSprintBest} /></div>}
+      {page === 'learn' && <Learn drills={data.drills} puzzleStats={data.puzzleStats} rushBests={data.rushBests}
+        woodpeckerSets={data.woodpeckerSets} activity={data.activity}
+        onOpenPuzzleMode={(mode) => { setPuzzleLaunch((prev) => ({ mode, nonce: (prev?.nonce ?? 0) + 1 })); go('puzzles') }}
+        onOpenOpenings={() => go('openings')} onOpenAnalysis={() => go('analysis')} />}
       {page === 'openings' && <Openings games={data.games} study={position.study} cursor={position.cursor} drills={data.drills} sound={preferences.sound} onLessonComplete={recordDrillCompletion} onOpen={open} />}
       {showPlay && <div hidden={page !== 'play'}><Play active={page === 'play'} analysisFen={activeAnalysisFen} analysisChess960={isChess960(position.study.headers.Variant)} sound={preferences.sound} games={data.games}
         launchPosition={playLaunch} friendInvite={friendInvite} defaultPlayerName={preferences.linkedAccounts?.chesscom || preferences.linkedAccounts?.lichess}
         resumeRequest={resumeRequest} onLaunchConsumed={clearPlayLaunch} onFriendInviteConsumed={() => setFriendInvite(undefined)}
         onMatchActivity={setActiveGame} onOpen={open} onSave={saveComputerGame}
         onReview={(study, myColor) => selectReview(createLibraryGame(study, { myColor }))} onBoardAppearance={() => setDialog('settings')} /></div>}
-      {page === 'stats' && <Stats games={data.games} reviews={data.reviews} puzzleStats={data.puzzleStats} drills={data.drills} activity={data.activity} onLibrary={() => go('library')} />}
+      {page === 'stats' && <Stats games={data.games} reviews={data.reviews} puzzles={data.puzzles} mistakeTags={data.mistakeTags}
+        puzzleStats={data.puzzleStats} drills={data.drills} activity={data.activity}
+        playerName={preferences.linkedAccounts?.chesscom || preferences.linkedAccounts?.lichess}
+        onLibrary={() => go('library')} onPlayPosition={playPosition}
+        onStartWorkout={() => { setPuzzleLaunch((prev) => ({ mode: data.puzzles.length ? 'practice' : 'rated', nonce: (prev?.nonce ?? 0) + 1 })); go('puzzles') }}
+        onStoreReview={async (game, report) => { await storeReview(game, report); void recordDailyActivity('reviews').catch(() => {}) }} />}
       {showWatch && <div hidden={page !== 'watch'}><Watch active={page === 'watch'} onOpen={(game, cursor) => open(game.study, cursor, game.id)}
         onSave={async (game) => { await saveStudyGame(game) }} /></div>}
       </Suspense>

@@ -1,13 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Color, PieceSymbol, Square } from 'chess.js'
-import { ArrowDownToLine, ArrowDownUp, ArrowUpFromLine, ArrowUpRight, BookmarkPlus, BookOpen, Bot, ChartNoAxesColumnIncreasing, ChessKing, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Compass, Eraser, Layers3, ListTree, NotebookPen, Plus, ScanLine, Settings2, Share2, SquareDashed, X } from 'lucide-react'
+import { ArrowDownToLine, ArrowDownUp, ArrowUpFromLine, ArrowUpRight, BookMarked, BookmarkPlus, BookOpen, Bot, ChartNoAxesColumnIncreasing, ChessKing, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Compass, Eraser, Eye, EyeOff, Layers3, ListTree, Mic, MicOff, NotebookPen, Plus, ScanLine, Settings2, Share2, SquareDashed, X } from 'lucide-react'
 import { PieceArt, StudyBoard, type StudyBoardMarks } from '../components/Board'
 import { EnginePanel, EvalBar } from '../components/EnginePanel'
 import { EngineSettings } from '../components/EngineSettings'
 import { MoveList } from '../components/MoveList'
+import { MoveMapChart } from '../components/MoveMapChart'
 import { OpeningExplorer } from '../components/OpeningExplorer'
 import { PositionEditor } from '../components/PositionEditor'
 import { Shortcuts } from '../components/Shortcuts'
+import { StudyChapters } from '../components/StudyChapters'
 import { ExportDialog, ImportDialog } from '../components/TransferDialog'
 import { loadWorkspace, saveWorkspace, type Workspace } from '../db/local'
 import { analyzePosition } from '../engine/runtime'
@@ -23,9 +25,11 @@ import { importPgn } from '../lib/pgn'
 import { collectPlayedMaterial } from '../lib/playTools'
 import { moveSound } from '../lib/preferences'
 import { squareControlStyles } from '../lib/squareControl'
+import type { MultiChapterStudy } from '../lib/studies'
 import { addMoves, continuation, createStudy, deleteBranch, hasStudyContent, pathTo, promoteVariation, type MoveInput, type Study } from '../lib/study'
 import { buildStudyShareUrl } from '../lib/studyShareLink'
 import { supportsTablebase } from '../lib/tablebase'
+import { isVoiceInputSupported, parseSpokenMove, startVoiceListener } from '../lib/voiceMoves'
 import './analysis.css'
 
 const EndgameTablebase = lazy(() => import('../components/EndgameTablebase').then((module) => ({ default: module.EndgameTablebase })))
@@ -115,11 +119,14 @@ function PositionNotes({ position, note, onSave, disabled }: { position: string;
   )
 }
 
-export function Analysis({ active, launch, sound, games = [], onPositionChange, onStorageChange, onReview, onSave, onExplore, onFindSimilar, onPlayPosition, onBoardAppearance }: {
+export function Analysis({ active, launch, sound, games = [], studies = [], onSaveMultiStudy, onDeleteMultiStudy, onPositionChange, onStorageChange, onReview, onSave, onExplore, onFindSimilar, onPlayPosition, onBoardAppearance }: {
   active: boolean
   launch?: AnalysisLaunch
   sound: boolean
   games?: readonly LibraryGame[]
+  studies?: readonly MultiChapterStudy[]
+  onSaveMultiStudy?: (book: MultiChapterStudy) => Promise<void>
+  onDeleteMultiStudy?: (id: string) => Promise<void>
   onPositionChange: (study: Study, cursor: string, gameId?: string) => void
   onStorageChange: (status: string) => void
   onReview: (study: Study) => void
@@ -135,7 +142,11 @@ export function Analysis({ active, launch, sound, games = [], onPositionChange, 
   const [saveFailed, setSaveFailed] = useState(false)
   const [modal, setModal] = useState<Modal>()
   const [notice, setNotice] = useState<{ text: string; previous?: AnalysisWorkspace }>()
-  const [inspector, setInspector] = useState<'engine' | 'moves' | 'explorer' | 'notes'>('engine')
+  const [inspector, setInspector] = useState<'engine' | 'moves' | 'explorer' | 'chapters' | 'notes'>('engine')
+  const [blindfold, setBlindfold] = useState(false)
+  const [listeningVoice, setListeningVoice] = useState(false)
+  const stopVoiceRef = useRef<(() => void) | undefined>(undefined)
+  const userMovedRef = useRef(false)
   const [drawing, setDrawing] = useState<Drawing>()
   const [markColor, setMarkColor] = useState<MarkColor>('Y')
   const [preview, setPreview] = useState<{ positionKey: string; move: string }>()
@@ -195,7 +206,7 @@ export function Analysis({ active, launch, sound, games = [], onPositionChange, 
   useEffect(() => {
     let active = true
     void loadWorkspace().then((stored) => {
-      if (active && stored?.study.nodes[stored.cursor]) setState(stored)
+      if (active && !userMovedRef.current && stored?.study.nodes[stored.cursor]) setState(stored)
     }).catch(() => { if (active) setSaveFailed(true) }).finally(() => { if (active) setReady(true) })
     return () => { active = false }
   }, [])
@@ -261,6 +272,7 @@ export function Analysis({ active, launch, sound, games = [], onPositionChange, 
 
   function play(moves: MoveInput[], stayAtFirst = false) {
     try {
+      userMovedRef.current = true
       const added = addMoves(study, cursor, moves)
       const updated = selectPath({ ...state, study: added.study }, added.cursor)
       if (stayAtFirst) updated.cursor = updated.choices[cursor] ?? added.cursor
@@ -384,6 +396,41 @@ export function Analysis({ active, launch, sound, games = [], onPositionChange, 
                 captures={material.captured[topSide]} lead={(topSide === 'w' ? 1 : -1) * material.balance} />
               <div className="board-tools">
                 <button className="button quiet" type="button" title="Flip board (F)" aria-label="Flip board" onClick={flip}><ArrowDownUp size={16} /><span>Flip</span></button>
+                <button className="button quiet" type="button" aria-pressed={blindfold} title="Toggle blindfold board mode" onClick={() => setBlindfold((b) => !b)}>
+                  {blindfold ? <Eye size={16} /> : <EyeOff size={16} />}<span>{blindfold ? 'Show' : 'Blindfold'}</span>
+                </button>
+                {isVoiceInputSupported() && (
+                  <button
+                    className="button quiet"
+                    type="button"
+                    aria-pressed={listeningVoice}
+                    title="Speak your move (e.g. Knight f3, Castles kingside)"
+                    onClick={() => {
+                      if (listeningVoice) {
+                        stopVoiceRef.current?.()
+                        setListeningVoice(false)
+                        return
+                      }
+                      stopVoiceRef.current = startVoiceListener(
+                        (transcript) => {
+                          const parsed = parseSpokenMove(transcript, node.fen, node.chess960)
+                          if (parsed) {
+                            play([parsed.move])
+                            setNotice({ text: `Voice move: ${parsed.san} (“${transcript}”)` })
+                          } else {
+                            setNotice({ text: `Could not match spoken move: “${transcript}”` })
+                          }
+                        },
+                        (activeVoice, err) => {
+                          setListeningVoice(activeVoice)
+                          if (err) setNotice({ text: err })
+                        },
+                      )
+                    }}
+                  >
+                    {listeningVoice ? <MicOff size={16} /> : <Mic size={16} />}<span>{listeningVoice ? 'Listening' : 'Voice'}</span>
+                  </button>
+                )}
                 {!node.chess960 && <button className="button quiet" type="button" aria-label="Set up" onClick={() => setModal('editor')}><ScanLine size={16} /><span>Set up</span></button>}
                 <button className="icon-button" type="button" aria-label="Board appearance" title="Board appearance" onClick={onBoardAppearance}><Settings2 size={17} /></button>
               </div>
@@ -391,7 +438,7 @@ export function Analysis({ active, launch, sound, games = [], onPositionChange, 
             <div className="board-layout" aria-busy={!ready}>
               {showEvaluation && <EvalBar score={evaluation} flipped={flipped} />}
               <StudyBoard node={node} flipped={flipped} bestMove={bestMove} threatMove={!drawing && threatSan ? threatMove : undefined}
-                interactive={ready && !drawing} play={(move) => play([move])}
+                interactive={!drawing} blindfold={blindfold} play={(move) => play([move])}
                 squareStyles={heatmapStyles}
                 marks={ready ? { ...marks, positionKey, mode: drawing, onMark: mark } : undefined} />
             </div>
@@ -441,9 +488,19 @@ export function Analysis({ active, launch, sound, games = [], onPositionChange, 
                 <button type="button" aria-pressed={inspector === 'engine'} onClick={() => setInspector('engine')}><ScanLine size={16} /> Engine</button>
                 <button type="button" aria-pressed={inspector === 'moves'} onClick={() => setInspector('moves')}><ListTree size={17} /> Moves</button>
                 <button type="button" aria-pressed={inspector === 'explorer'} onClick={() => setInspector('explorer')}><Compass size={16} /> Explorer</button>
+                <button type="button" aria-pressed={inspector === 'chapters'} onClick={() => setInspector('chapters')}><BookMarked size={16} /> Chapters</button>
                 <button type="button" aria-pressed={inspector === 'notes'} onClick={() => setInspector('notes')}><NotebookPen size={16} /> Notes{note && <i aria-hidden="true" />}</button>
               </div>
-              {inspector === 'explorer' ? (
+              {inspector === 'chapters' ? (
+                <StudyChapters
+                  studies={studies}
+                  currentStudy={study}
+                  currentCursor={cursor}
+                  onLoadChapter={(chapterStudy, chapterCursor) => setState((current) => selectPath({ ...current, study: chapterStudy, cursor: chapterCursor, gameId: undefined }, chapterCursor))}
+                  onSaveStudy={(book) => onSaveMultiStudy ? onSaveMultiStudy(book) : Promise.resolve()}
+                  onDeleteStudy={(id) => onDeleteMultiStudy ? onDeleteMultiStudy(id) : Promise.resolve()}
+                />
+              ) : inspector === 'explorer' ? (
                 <OpeningExplorer
                   fen={node.fen}
                   chess960={node.chess960}
@@ -451,7 +508,20 @@ export function Analysis({ active, launch, sound, games = [], onPositionChange, 
                   onPlayMove={(uci) => { setPreview(undefined); play([uci]) }}
                   onPreview={(move) => setPreview(move ? { positionKey, move } : undefined)}
                 />
-              ) : inspector === 'engine' ? <>{enginePanel}{studyPanel}</> : <>{studyPanel}{enginePanel}</>}
+              ) : inspector === 'engine' ? (
+                <>
+                  {enginePanel}
+                  {studyPanel}
+                  {ready && !terminal && (
+                    <MoveMapChart
+                      fen={node.fen}
+                      engineLines={engine.lines}
+                      chess960={node.chess960}
+                      onPlayMove={(uci) => { setPreview(undefined); play([uci]) }}
+                    />
+                  )}
+                </>
+              ) : <>{studyPanel}{enginePanel}</>}
 
             </div>
             {active && ready && supportsTablebase(node.fen, study.headers.Variant) && <Suspense fallback={null}>

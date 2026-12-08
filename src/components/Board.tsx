@@ -41,7 +41,7 @@ function squareAt(target: EventTarget | null) {
   return target instanceof Element ? target.closest<HTMLElement>('[data-square]')?.dataset.square as Square | undefined : undefined
 }
 
-export function BoardSurface({ options, selected, targets, last, check, label, annotation, marks, onRightClick }: {
+export function BoardSurface({ options, selected, targets, last, check, label, annotation, marks, blindfold = false, onRightClick }: {
   options: ChessboardOptions
   selected?: Square
   targets?: Set<Square>
@@ -50,6 +50,7 @@ export function BoardSurface({ options, selected, targets, last, check, label, a
   label: string
   annotation?: { square: Square; label: string; marker: ReactNode }
   marks?: StudyBoardMarks
+  blindfold?: boolean
   onRightClick?: () => void
 }) {
   const [focus, setFocus] = useState<string>('e2')
@@ -111,7 +112,7 @@ export function BoardSurface({ options, selected, targets, last, check, label, a
   }
 
   return (
-    <div ref={surface} className="board-surface" role="group" aria-label={label} data-mark-mode={marks?.mode} data-coordinate-layout={coordinates}
+    <div ref={surface} className="board-surface" role="group" aria-label={label} data-mark-mode={marks?.mode} data-coordinate-layout={coordinates} data-blindfold={blindfold || undefined}
       onPointerDownCapture={marks && ((event) => { if (event.button === 2) rightStart.current = squareAt(event.target) })}
       onPointerUpCapture={marks && ((event) => {
         if (event.button !== 2) return
@@ -179,7 +180,7 @@ export function PieceArt({ color, piece }: { color: Color; piece: PieceSymbol })
 const moveTarget = (move: PositionMove) => move.lan.slice(2, 4) as Square
 
 export function StudyBoard({ node, flipped, bestMove, play, id = 'study', interactive = true, label = 'Analysis chessboard',
-  autoQueen = false, showLegalMoves = true, premove, queuedMove, queuedMoves, marks, threatMove, annotation, extraArrows, squareStyles,
+  autoQueen = false, showLegalMoves = true, blindfold = false, premove, queuedMove, queuedMoves, marks, threatMove, annotation, extraArrows, squareStyles,
 }: {
   node: StudyNode
   flipped: boolean
@@ -190,6 +191,7 @@ export function StudyBoard({ node, flipped, bestMove, play, id = 'study', intera
   label?: string
   autoQueen?: boolean
   showLegalMoves?: boolean
+  blindfold?: boolean
   premove?: { color: Color; onQueue: (move: { from: Square; to: Square }) => void; onClear?: () => void }
   queuedMove?: { from: Square; to: Square }
   queuedMoves?: readonly { from: Square; to: Square }[]
@@ -269,7 +271,7 @@ export function StudyBoard({ node, flipped, bestMove, play, id = 'study', intera
 
   return (
     <>
-      <BoardSurface label={label} marks={marks} annotation={annotation} onRightClick={premove && premoveList.length ? premove.onClear : undefined} selected={interactive || premove ? selected : undefined} targets={interactive && showLegalMoves ? targets : undefined} check={check} last={node.from && node.to ? [node.from, node.to] : undefined} options={{
+      <BoardSurface label={label} marks={marks} annotation={annotation} blindfold={blindfold} onRightClick={premove && premoveList.length ? premove.onClear : undefined} selected={interactive || premove ? selected : undefined} targets={interactive && showLegalMoves ? targets : undefined} check={check} last={node.from && node.to ? [node.from, node.to] : undefined} options={{
         id, position: node.fen, boardOrientation: flipped ? 'black' : 'white', allowDragging: interactive || !!premove,
         arrows,
         arrowOptions: { ...defaultArrowOptions, opacity: 0.82, arrowWidthDenominator: 6.2 },

@@ -188,6 +188,7 @@
 @media (max-width: 520px) {
   .analysis-workbench { padding: 8px; border-radius: 12px; }
   .analysis-workbench { --eval-space: 35px; }
+  .analysis-workbench .board-tools .button span { display: none; }
   .analysis-workbench .board-layout { grid-template-columns: calc(var(--eval-space) - 5px) minmax(0, 1fr); gap: 5px; }
   .analysis-workbench[data-eval='false'] .board-layout { grid-template-columns: minmax(0, 1fr); }
   .analysis-workbench[data-eval='false'] .board-surface { grid-column: 1; }
@@ -213,8 +214,9 @@
 
 .analysis-workspace .analysis-workbench { background: var(--surface); border-color: var(--border); border-radius: 10px; box-shadow: none; }
 .analysis-sidebar .analysis-inspector { display: flex; flex-direction: column; border-top: 3px solid var(--accent); border-radius: 5px; box-shadow: none; }
-.analysis-inspector .analysis-inspector-tabs { display: flex; gap: 0; padding: 0 8px; order: -3; background: var(--surface); border-top: none; }
-.analysis-inspector-tabs button { flex: 1; min-height: 46px; }
+.analysis-inspector .analysis-inspector-tabs { display: flex; gap: 0; padding: 0 4px; order: -3; background: var(--surface); border-top: none; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.analysis-inspector .analysis-inspector-tabs::-webkit-scrollbar { display: none; }
+.analysis-inspector-tabs button { flex: 1 0 auto; min-height: 46px; padding-inline: 6px; font-size: .8rem; white-space: nowrap; }
 .analysis-inspector[data-pane='moves'] > .engine-panel, .analysis-inspector[data-pane='notes'] > .engine-panel { order: 1; border-top: 1px solid var(--border); }
 .analysis-inspector .engine-panel > .panel-heading { background: var(--surface); }
 .analysis-best-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-top: 12px; background: var(--raised); border-radius: 6px; }
@@ -261,3 +263,89 @@
 }
 .variation-action-btn:hover { color: var(--ink); border-color: var(--border); background: var(--inset); }
 .variation-action-btn.danger:hover { color: var(--negative); border-color: color-mix(in srgb, var(--negative) 40%, var(--border)); }
+
+/* Maia vs. Stockfish Move Map */
+.move-map-panel {
+  margin: 10px 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.move-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.move-map-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.move-map-title h3 {
+  margin: 0;
+  font-size: .88rem;
+  font-weight: 780;
+  color: var(--ink);
+}
+
+.move-map-title small {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.move-map-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.move-map-controls select {
+  min-height: 30px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .76rem;
+}
+
+.move-map-chart {
+  width: 100%;
+  min-height: 200px;
+}
+
+.move-map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.move-map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-map-chip span {
+  color: var(--muted);
+  font-size: .71rem;
+}
