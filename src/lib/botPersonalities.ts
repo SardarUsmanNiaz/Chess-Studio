@@ -1,6 +1,6 @@
 import { DEFAULT_POSITION } from 'chess.js'
 import type { BotName } from './botMatch'
-import { BOT_ROSTER } from './bots'
+import { BOT_ROSTER, MAIA_BOTS } from './bots'
 import { openPosition } from './chess960'
 import { gameOutcome, type LibraryGame } from './library'
 
@@ -181,6 +181,81 @@ export const BOT_PERSONALITIES: Record<BotName, BotPersonality> = {
       draw: ['Close contest!'],
     },
   },
+  'Maia 1100': {
+    style: 'Maia Neural · Human-Like',
+    tagline: 'Modeled on 1100-rated human play — natural ideas, human blindspots.',
+    bg: '#ecfdf5', accent: '#10b981', ink: '#064e3b',
+    book: { '': ['e2e4', 'd2d4'], 'e2e4': ['e7e5', 'c7c5'] },
+    banter: {
+      start: ['Playing in 1100 human style — let’s have a real club game!'],
+      castle: ['Castled and ready for the middlegame.'],
+      capture: ['Natural trade — let’s see who spots the tactics.'],
+      check: ['Check! Keeping the initiative.'],
+      win: ['Good battle — review the turning points and run it back!'],
+      loss: ['Well played! You punished my human slip cleanly.'],
+      draw: ['A very human, hard-fought draw!'],
+    },
+  },
+  'Maia 1300': {
+    style: 'Maia Neural · Human-Like',
+    tagline: 'Modeled on 1300-rated human games — practical developing moves.',
+    bg: '#ecfeff', accent: '#06b6d4', ink: '#164e63',
+    book: { '': ['e2e4', 'd2d4'], 'e2e4': ['e7e5', 'c7c5', 'e7e6'] },
+    banter: {
+      start: ['Maia 1300 online — expect natural human responses!'],
+      castle: ['King tucked safely away.'],
+      capture: ['Fair exchange — keeping pieces active.'],
+      check: ['A forcing check!'],
+      win: ['Solid human pressure paid off. Rematch?'],
+      loss: ['Great game — you out-calculated me!'],
+      draw: ['Evenly matched human clash!'],
+    },
+  },
+  'Maia 1500': {
+    style: 'Maia Neural · Human-Like',
+    tagline: 'Modeled on 1500-rated human play — balanced intuition and traps.',
+    bg: '#eff6ff', accent: '#3b82f6', ink: '#1e3a8a',
+    book: { '': ['e2e4', 'd2d4', 'c2c4'], 'e2e4': ['c7c5', 'e7e5', 'c7c6'] },
+    banter: {
+      start: ['Maia 1500 ready — let’s play realistic human chess.'],
+      castle: ['Good timing on castling.'],
+      capture: ['Dynamic imbalance on the board now.'],
+      check: ['Applying pressure to the king.'],
+      win: ['Practical play won the day — check Game Review!'],
+      loss: ['Super clean! Ready for Maia 1700?'],
+      draw: ['Balanced struggle!'],
+    },
+  },
+  'Maia 1700': {
+    style: 'Maia Neural · Human-Like',
+    tagline: 'Modeled on 1700 tournament players — sharp human instincts.',
+    bg: '#f5f3ff', accent: '#8b5cf6', ink: '#4c1d95',
+    book: { '': ['e2e4', 'd2d4'], 'e2e4': ['c7c5', 'e7e5'], 'd2d4': ['g8f6', 'd7d5'] },
+    banter: {
+      start: ['Maia 1700 — watch out for practical human traps!'],
+      castle: ['Development complete. Time for a concrete plan.'],
+      capture: ['Sharp trade — let’s test the tactics.'],
+      check: ['Keeping your king on its toes!'],
+      win: ['Tough fight! Let’s check the Move Map in Analysis.'],
+      loss: ['Impressive accuracy against 1700-style play!'],
+      draw: ['Strong defensive technique from both sides.'],
+    },
+  },
+  'Maia 1900': {
+    style: 'Maia Neural · Human-Like',
+    tagline: 'Modeled on 1900 human masters — relentless practical pressure.',
+    bg: '#fdf4ff', accent: '#c026d3', ink: '#701a75',
+    book: { '': ['d2d4', 'e2e4', 'c2c4'], 'e2e4': ['c7c5', 'e7e5'], 'd2d4': ['g8f6'] },
+    banter: {
+      start: ['Maia 1900 ready — bring your best tournament focus.'],
+      castle: ['Solid structure. Now the real fight begins.'],
+      capture: ['Every pawn structure detail matters here.'],
+      check: ['Tactical precision required!'],
+      win: ['A high-level practical struggle — rematch anytime.'],
+      loss: ['Masterful win! You handled every human complication.'],
+      draw: ['Respectable draw against 1900-strength play.'],
+    },
+  },
   Stockfish: {
     style: 'Full Engine',
     tagline: 'Maximum-strength Stockfish 18 without artificial limits.',
@@ -241,7 +316,7 @@ export function computeBotCrowns(games: readonly LibraryGame[]): {
   max: number
 } {
   const byBot: Partial<Record<BotName, CrownLevel>> = {}
-  const validBots = new Set<string>([...BOT_ROSTER.map((b) => b.name), 'Scout'])
+  const validBots = new Set<string>([...BOT_ROSTER.map((b) => b.name), ...MAIA_BOTS.map((b) => b.name), 'Scout'])
   for (const game of games) {
     const { StudioBot, StudioPlayer, StudioAssisted, StudioMode, Event, White, Black } = game.study.headers
     const legacy = !game.study.headers.StudioMatch && game.source === 'local' && Event === 'Computer practice'
@@ -259,5 +334,5 @@ export function computeBotCrowns(games: readonly LibraryGame[]): {
     byBot[name] = Math.max(byBot[name] ?? 0, level) as CrownLevel
   }
   const earned = Object.values(byBot).reduce<number>((sum, c) => sum + (c ?? 0), 0)
-  return { byBot, earned, max: (BOT_ROSTER.length + 1) * 3 }
+  return { byBot, earned, max: (BOT_ROSTER.length + MAIA_BOTS.length + 1) * 3 }
 }

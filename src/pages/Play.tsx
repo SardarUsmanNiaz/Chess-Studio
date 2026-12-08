@@ -10,6 +10,7 @@ import { MoveList } from '../components/MoveList'
 import { PassAndPlay } from '../components/PassAndPlay'
 import { PlayFriendOnline } from '../components/PlayFriendOnline'
 import { BoardControls, MatchPlayer, PlayBoardSettingsDialog, loadPlayBoardSettings, playNavigation, rememberPlayBoardSettings } from '../components/PlayBoardControls'
+import { chooseMaiaBotMove } from '../engine/maia'
 import { engineMove } from '../engine/runtime'
 import { liveMatchSettings } from '../engine/service'
 import { variationSan } from '../engine/uci'
@@ -259,7 +260,10 @@ export function Play({ analysisFen, analysisChess960, active, sound, games, laun
       }, 360)
       return () => { controller.abort(); window.clearTimeout(delay) }
     }
-    void engineMove(matchStudy.nodes[matchId].fen, bot.strength, controller.signal, { fen: rootFen, moves }, chess960).then((move) => {
+    const pendingMove = bot.strength.mode === 'maia'
+      ? chooseMaiaBotMove(matchStudy.nodes[matchId].fen, bot.strength.elo, controller.signal, chess960)
+      : engineMove(matchStudy.nodes[matchId].fen, bot.strength, controller.signal, { fen: rootFen, moves }, chess960)
+    void pendingMove.then((move) => {
       if (!controller.signal.aborted) commitReply(matchKey, matchId, move)
     }).catch((error: unknown) => {
       if (!controller.signal.aborted) setEngineError(error instanceof Error ? error.message : 'Stockfish paused unexpectedly.')

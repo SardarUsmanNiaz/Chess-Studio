@@ -12,6 +12,11 @@ const palette: Record<AvatarKind, { bg1: string; bg2: string; ring: string; skin
   Nova: { bg1: '#2e1065', bg2: '#6d28d9', ring: '#c084fc', skin: '#c99372', hair: '#1e1b4b', accent: '#e9d5ff', shirt: '#7c3aed' },
   Scout: { bg1: '#172554', bg2: '#1d4ed8', ring: '#60a5fa', skin: '#f0c4a0', hair: '#451a03', accent: '#93c5fd', shirt: '#2563eb' },
   Stockfish: { bg1: '#052e16', bg2: '#166534', ring: '#4ade80', skin: '#dcfce7', hair: '#14532d', accent: '#86efac', shirt: '#15803d' },
+  'Maia 1100': { bg1: '#064e3b', bg2: '#047857', ring: '#34d399', skin: '#f1c7a4', hair: '#064e3b', accent: '#6ee7b7', shirt: '#059669' },
+  'Maia 1300': { bg1: '#164e63', bg2: '#0e7490', ring: '#22d3ee', skin: '#e8bc94', hair: '#164e63', accent: '#67e8f9', shirt: '#0891b2' },
+  'Maia 1500': { bg1: '#1e3a8a', bg2: '#1d4ed8', ring: '#60a5fa', skin: '#f2c6a0', hair: '#1e3a8a', accent: '#93c5fd', shirt: '#2563eb' },
+  'Maia 1700': { bg1: '#4c1d95', bg2: '#6d28d9', ring: '#a78bfa', skin: '#d8a47f', hair: '#2e1065', accent: '#c4b5fd', shirt: '#7c3aed' },
+  'Maia 1900': { bg1: '#701a75', bg2: '#a21caf', ring: '#e879f9', skin: '#f0c4a0', hair: '#4a044e', accent: '#f5d0fe', shirt: '#c026d3' },
   Coach: { bg1: '#1a2e1a', bg2: '#3b6e28', ring: '#81b64c', skin: '#f2c6a0', hair: '#4b3621', accent: '#b7e488', shirt: '#2f5a1e' },
   You: { bg1: '#262421', bg2: '#3d3934', ring: '#81b64c', skin: '#e9c49d', hair: '#272420', accent: '#81b64c', shirt: '#5d9948' },
 }

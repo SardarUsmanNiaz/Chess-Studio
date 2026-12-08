@@ -1,5 +1,5 @@
 import { DEFAULT_POSITION, type Color } from 'chess.js'
-import { BOT_ROSTER, type BotStrength, type ComputerBot } from './bots'
+import { BOT_ROSTER, MAIA_BOTS, type BotStrength, type ComputerBot, type MaiaBot } from './bots'
 import { CHESS960_VARIANT, openPosition, type ChessPosition, type PositionMove } from './chess960'
 import { gameOutcome, type LibraryGame } from './library'
 import { createStudy, insertMove, pathTo, type MoveInput, type Study } from './study'
@@ -18,7 +18,7 @@ export const TIME_CONTROLS = {
 } as const
 export type TimeControl = keyof typeof TIME_CONTROLS
 type Scout = { name: 'Scout'; rating: number; level: 'Adaptive'; description: string; strength: BotStrength }
-export type Opponent = ComputerBot | Scout
+export type Opponent = ComputerBot | MaiaBot | Scout
 export type BotName = Opponent['name']
 export type BotRecord = { wins: number; draws: number; losses: number; unassistedWin: boolean }
 type Times = Record<Color, number>

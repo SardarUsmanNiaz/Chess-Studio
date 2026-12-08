@@ -36,7 +36,7 @@ test('exercises Home streak/daily puzzle, Rated Puzzles, Puzzle Rush, Endgame Dr
 
   // Check Bot 3-Crown ladder & style tags in Play
   await page.getByRole('link', { name: 'Play', exact: true }).click()
-  await expect(page.getByText(/0 \/ 27 crowns/)).toBeVisible()
+  await expect(page.getByText(/0 \/ 42 crowns/)).toBeVisible()
   await page.getByRole('radio', { name: 'Ember 1700', exact: true }).check()
   await expect(page.getByText('Aggressive Gambit', { exact: true })).toBeVisible()
 })

@@ -1,9 +1,11 @@
 import type { Color } from 'chess.js'
+import type { MaiaElo } from '../engine/maia'
 import type { EngineLine } from '../engine/uci'
 
 export type BotStrength =
   | { mode: 'sample'; depth: number; lines: number; tolerance: number }
   | { mode: 'rated'; elo: number }
+  | { mode: 'maia'; elo: MaiaElo }
   | { mode: 'uncapped' }
 
 type BotProfile = {
@@ -26,6 +28,16 @@ export const BOT_ROSTER = [
 ] as const satisfies readonly BotProfile[]
 
 export type ComputerBot = (typeof BOT_ROSTER)[number]
+
+export const MAIA_BOTS = [
+  { name: 'Maia 1100', rating: 1100, level: 'Human-Like', description: 'Trained on millions of 1100 Elo human games — makes natural human plans and mistakes.', strength: { mode: 'maia', elo: 1100 } },
+  { name: 'Maia 1300', rating: 1300, level: 'Human-Like', description: 'Plays like a 1300 club regular: solid opening instincts with occasional tactical oversights.', strength: { mode: 'maia', elo: 1300 } },
+  { name: 'Maia 1500', rating: 1500, level: 'Human-Like', description: 'Balanced human-style opponent calibrated to 1500 rating — no robotic engine blunders.', strength: { mode: 'maia', elo: 1500 } },
+  { name: 'Maia 1700', rating: 1700, level: 'Human-Like', description: 'Sharp 1700-strength human intuition that punishes loose tactics and plays natural attacks.', strength: { mode: 'maia', elo: 1700 } },
+  { name: 'Maia 1900', rating: 1900, level: 'Human-Like', description: 'Strong tournament-level human style — practical, resourceful, and dangerous in complications.', strength: { mode: 'maia', elo: 1900 } },
+] as const
+
+export type MaiaBot = (typeof MAIA_BOTS)[number]
 
 export function sampleBotMove(lines: EngineLine[], turn: Color, tolerance: number, random = Math.random) {
   if (!lines.length) return undefined

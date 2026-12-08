@@ -3,7 +3,7 @@ import {
   matchStudioStudy, replayBotMatch, resignBotMatch, scoutAtRating, TIME_CONTROLS, turnOf, updateBotMatchClock,
   type BotMatch, type BotName, type PlayMode, type TimeControl,
 } from './botMatch'
-import { BOT_ROSTER } from './bots'
+import { BOT_ROSTER, MAIA_BOTS } from './bots'
 import { pathTo, type Study } from './study'
 
 const matchKey = 'chess-studio-bot-match'
@@ -33,7 +33,7 @@ function readRecord(key: string): Record<string, unknown> | undefined {
 
 function parseSetup(value: Record<string, unknown>): PlaySetupPreferences | undefined {
   const { bot, mode, side, control, chess960, evaluation } = value
-  if (bot !== 'Scout' && !BOT_ROSTER.some((entry) => entry.name === bot)) return undefined
+  if (bot !== 'Scout' && !BOT_ROSTER.some((entry) => entry.name === bot) && !MAIA_BOTS.some((entry) => entry.name === bot)) return undefined
   if (mode !== 'practice' && mode !== 'challenge') return undefined
   if (side !== 'w' && side !== 'b' && side !== 'random') return undefined
   if (typeof control !== 'string' || !Object.hasOwn(TIME_CONTROLS, control)) return undefined
@@ -69,7 +69,8 @@ function loadBotMatch(keyName: string, now: number): BotMatch | undefined {
     if (typeof key !== 'string' || !key || typeof fen !== 'string' || !isTime(startedAt) || typeof assisted !== 'boolean') return undefined
     if (!Array.isArray(moves) || !moves.every((move) => typeof move === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move))) return undefined
     const bot = setup.bot === 'Scout' && typeof botRating === 'number'
-      ? scoutAtRating(botRating) : BOT_ROSTER.find((entry) => entry.name === setup.bot)
+      ? scoutAtRating(botRating)
+      : BOT_ROSTER.find((entry) => entry.name === setup.bot) ?? MAIA_BOTS.find((entry) => entry.name === setup.bot)
     if (!bot) return undefined
 
     let clockData: { elapsed: number; moveTimes: number[] } | undefined

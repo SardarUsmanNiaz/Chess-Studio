@@ -448,6 +448,12 @@
 
 @media (max-width: 520px) {
   .play-quick-row { grid-template-columns: minmax(0, 1fr); }
+  .play-heading { max-width: 100%; overflow: hidden; }
+  .play-heading > div { max-width: 100%; min-width: 0; }
+  .play-mode-switch { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .play-mode-switch::-webkit-scrollbar { display: none; }
+  .play-mode-switch button { white-space: nowrap; flex: 0 0 auto; }
+  .bot-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* Keep entire Play setup panel + Start game button comfortably above the fold on 900px viewports */

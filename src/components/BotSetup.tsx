@@ -3,7 +3,7 @@ import { DEFAULT_POSITION } from 'chess.js'
 import { Check, Clock3, Crown, Shuffle, Trophy } from 'lucide-react'
 import { TIME_CONTROLS, type BotMatch, type BotMatchSetup, type BotName, type BotRecord, type Opponent, type TimeControl } from '../lib/botMatch'
 import { BOT_PERSONALITIES, pickBotBanter, type CrownLevel } from '../lib/botPersonalities'
-import { BOT_ROSTER } from '../lib/bots'
+import { BOT_ROSTER, MAIA_BOTS } from '../lib/bots'
 import { chess960Fen } from '../lib/chess960'
 import { loadPlaySetup, type SetupSide } from '../lib/savedBotMatch'
 import { PieceArt } from './Board'
@@ -45,7 +45,7 @@ export function BotSetup({ match, analysisFen, analysisChess960 = false, launchP
   const [control, setControl] = useState(remembered.control)
   const [evaluation, setEvaluation] = useState(remembered.evaluation)
   const [chess960, setChess960] = useState(remembered.chess960)
-  const bots: readonly Opponent[] = [...BOT_ROSTER, scout]
+  const bots: readonly Opponent[] = [...BOT_ROSTER, scout, ...MAIA_BOTS]
   const bot = bots.find(({ name }) => name === selected) ?? BOT_ROSTER[3]
   const options = useRef<HTMLDetailsElement>(null)
   const useChess960 = source === 'analysis' ? (launchPosition?.chess960 ?? analysisChess960) : chess960
