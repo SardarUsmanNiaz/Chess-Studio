@@ -1,0 +1,175 @@
+.quick-review-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.quick-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-review-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.quick-review-head small {
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.quick-review-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.quick-review-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  min-height: 42px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--inset);
+  color: var(--muted);
+}
+
+.quick-review-input-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.quick-review-input-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: .86rem;
+  outline: none;
+}
+
+.quick-review-form .button {
+  min-height: 42px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+
+.quick-sync-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.quick-sync-sources {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+}
+
+.quick-sync-sources button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .77rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-sync-sources button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+}
+
+.quick-sync-row input {
+  min-height: 38px;
+  min-width: 0;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--ink);
+  font-size: .84rem;
+}
+
+.quick-sync-row .button {
+  min-height: 38px;
+  padding-inline: 12px;
+  font-size: .81rem;
+  white-space: nowrap;
+}
+
+.quick-review-demos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.quick-review-demos > span {
+  font-size: .75rem;
+  color: var(--muted);
+  font-weight: 660;
+}
+
+.quick-demo-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms, background-color 140ms;
+}
+
+.quick-demo-chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--inset));
+  color: var(--accent);
+}
+
+.quick-review-status {
+  margin: 0;
+  font-size: .8rem;
+  color: var(--positive);
+  font-weight: 660;
+}
+
+.quick-review-error {
+  margin: 0;
+}
+
+.spin {
+  animation: quick-spin 1s linear infinite;
+}
+
+@keyframes quick-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .quick-review-form,
+  .quick-sync-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
