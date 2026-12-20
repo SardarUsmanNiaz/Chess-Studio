@@ -18,8 +18,11 @@ export const defaultSettings: EngineSettings = {
 export const liveMatchSettings: EngineSettings = { ...defaultSettings, depth: 12 }
 
 export const supportsThreads = () => globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined'
-export const workerBuild = (build: EngineSettings['build'], threads = 1) =>
-  `stockfish-18${build === 'lite' ? '-lite' : ''}${supportsThreads() && threads > 1 ? '' : '-single'}`
+export const supportsFullBuild = () => import.meta.env.VITE_FULL_ENGINE !== 'false'
+export const workerBuild = (build: EngineSettings['build'], threads = 1) => {
+  const effective = build === 'full' && !supportsFullBuild() ? 'lite' : build
+  return `stockfish-18${effective === 'lite' ? '-lite' : ''}${supportsThreads() && threads > 1 ? '' : '-single'}`
+}
 
 export type EngineEvent =
   | { status: 'loading' | 'searching'; lines: EngineLine[] }

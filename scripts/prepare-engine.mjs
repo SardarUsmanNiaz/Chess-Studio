@@ -1,8 +1,17 @@
-import { copyFile, mkdir, stat } from 'node:fs/promises'
+import { copyFile, mkdir, rm, stat } from 'node:fs/promises'
 
 const stockfish = new URL('../node_modules/stockfish/', import.meta.url)
 const target = new URL('../public/engine/', import.meta.url)
 await mkdir(target, { recursive: true })
+
+// Static hosts (Cloudflare Pages 25 MB limit, Vercel/Netlify 100 MB limit) reject
+// the two 108 MB Full NNUE files. Default hosted deploys to Stockfish 18 Lite NNUE (~6.8 MB).
+const liteOnly = Boolean(
+  process.env.VERCEL
+  || process.env.CF_PAGES
+  || process.env.NETLIFY
+  || process.env.STOCKFISH_LITE_ONLY === '1',
+)
 
 async function prepare(source, name) {
   const destination = new URL(name, target)
@@ -11,11 +20,17 @@ async function prepare(source, name) {
   await copyFile(source, destination)
 }
 
-const variants = ['stockfish-18', 'stockfish-18-single', 'stockfish-18-lite', 'stockfish-18-lite-single']
+const liteVariants = ['stockfish-18-lite', 'stockfish-18-lite-single']
+const fullVariants = ['stockfish-18', 'stockfish-18-single']
+const activeVariants = liteOnly ? liteVariants : [...fullVariants, ...liteVariants]
+
 await Promise.all([
-  ...variants.flatMap((variant) => ['js', 'wasm'].map((ext) => {
+  ...activeVariants.flatMap((variant) => ['js', 'wasm'].map((ext) => {
     const name = `${variant}.${ext}`
     return prepare(new URL(`bin/${name}`, stockfish), name)
   })),
+  ...(liteOnly
+    ? fullVariants.flatMap((variant) => ['js', 'wasm'].map((ext) => rm(new URL(`${variant}.${ext}`, target), { force: true })))
+    : []),
   prepare(new URL('Copying.txt', stockfish), 'COPYING.txt'),
 ])

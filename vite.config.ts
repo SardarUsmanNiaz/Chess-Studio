@@ -7,8 +7,19 @@ const isolated = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {}
+const liteOnly = Boolean(
+  env.VERCEL
+  || env.CF_PAGES
+  || env.NETLIFY
+  || env.STOCKFISH_LITE_ONLY === '1',
+)
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: {
+    'import.meta.env.VITE_FULL_ENGINE': JSON.stringify(liteOnly ? 'false' : 'true'),
+  },
   server: { headers: isolated, strictPort: true },
   preview: { headers: isolated, strictPort: true },
   build: {

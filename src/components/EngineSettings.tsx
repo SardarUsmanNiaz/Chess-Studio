@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { defaultSettings, supportsThreads, type EngineSettings as Settings } from '../engine/service'
+import { defaultSettings, supportsFullBuild, supportsThreads, type EngineSettings as Settings } from '../engine/service'
 import { Dialog } from './Dialog'
 
 function NumberField({ label, value, onChange, min, max, step = 1, disabled, children }: {
@@ -17,6 +17,7 @@ function NumberField({ label, value, onChange, min, max, step = 1, disabled, chi
 export function EngineSettings({ settings, onSave, onClose }: { settings: Settings; onSave: (settings: Settings) => void; onClose: () => void }) {
   const [draft, setDraft] = useState(settings)
   const canThread = supportsThreads()
+  const canFull = supportsFullBuild()
   const maxThreads = Math.min(8, navigator.hardwareConcurrency || 1)
   function update<K extends keyof Settings>(key: K, value: Settings[K]) {
     setDraft((current) => ({ ...current, [key]: value }))
@@ -39,10 +40,10 @@ export function EngineSettings({ settings, onSave, onClose }: { settings: Settin
           <NumberField label="Candidate lines" min={1} max={5} value={draft.lines} onChange={(value) => update('lines', value)} />
           <NumberField label="Threads" min={1} max={maxThreads} value={canThread ? draft.threads : 1} disabled={!canThread} onChange={(value) => update('threads', value)} />
           <label className="field"><span>Hash memory</span><select value={draft.hash} onChange={(event) => update('hash', Number(event.target.value))}>{[16, 32, 64, 128, 256].map((hash) => <option key={hash} value={hash}>{hash} MB</option>)}</select></label>
-          <label className="field"><span>Engine build</span><select value={draft.build} onChange={(event) => update('build', event.target.value as Settings['build'])}><option value="lite">Stockfish Lite</option><option value="full">Stockfish Full</option></select></label>
+          <label className="field"><span>Engine build</span><select value={canFull ? draft.build : 'lite'} onChange={(event) => update('build', event.target.value as Settings['build'])}><option value="lite">Stockfish Lite</option><option value="full" disabled={!canFull}>{canFull ? 'Stockfish Full' : 'Stockfish Full (Local dev only)'}</option></select></label>
         </div>
         {!canThread && <p className="field-hint">This browser session supports one engine thread.</p>}
-        <p className="field-hint">Lite starts faster. Full uses the larger Stockfish network.</p>
+        <p className="field-hint">{canFull ? 'Lite starts faster. Full uses the larger Stockfish network.' : 'Stockfish 18 Lite NNUE (3400+ Elo) is bundled for fast web loading.'}</p>
         <div className="dialog-actions settings-actions">
           <button type="button" className="text-button" onClick={() => setDraft(defaultSettings)}>Restore defaults</button>
           <button type="submit" className="button primary">Apply settings</button>

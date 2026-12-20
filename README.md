@@ -71,10 +71,11 @@ Open `http://127.0.0.1:5173/` in your browser. `npm run dev` automatically prepa
 
 ## Deploying
 
-Chess Studio is a static single-page PWA with zero backend infrastructure required. Pre-configured `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` headers are included for Stockfish 18 WASM:
+Chess Studio is a static single-page PWA with zero backend infrastructure required. Pre-configured `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` headers are included for Stockfish 18 WASM, and hosted deploys automatically bundle the fast **6.8 MB Stockfish 18 Lite NNUE** engine (staying well under Cloudflare Pages' 25 MB and Vercel/Netlify's 100 MB file limits):
 
+- **Cloudflare Pages** *(Unlimited free bandwidth)*: Connect the repo, set build command `npm run build` and output directory `dist` — [public/_headers](public/_headers) configures COOP/COEP and caching automatically.
 - **Vercel**: Push to GitHub and import the repo — [vercel.json](vercel.json) configures COOP/COEP and immutable caching automatically.
-- **Cloudflare Pages / Netlify**: Build command `npm run build`, output directory `dist` — [public/_headers](public/_headers) configures COOP/COEP and caching automatically.
+- **Netlify / Other static hosts**: Build command `STOCKFISH_LITE_ONLY=1 npm run build`, output directory `dist`.
 
 ---
 
