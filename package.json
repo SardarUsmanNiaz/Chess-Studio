@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node scripts/prepare-engine.mjs",
     "dev": "vite --host 127.0.0.1",
-    "prebuild": "node scripts/prepare-engine.mjs",
+    "prebuild": "node scripts/prepare-engine.mjs --lite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
